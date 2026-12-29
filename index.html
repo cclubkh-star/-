@@ -46,7 +46,24 @@ footer{max-width:1100px;margin:24px auto;padding:0 16px 30px;color:#607785;font-
 </section>
 </main>
 
-<section class="panel" id="packetLabs" style="margin-top:16px">
+
+<section class="panel" id="iosLab" style="margin-top:16px">
+<h2>مختبر Cisco IOS التفاعلي</h2>
+<p class="muted">اكتب أوامر IOS بالتتابع، راقب تغير الموجه، واستخدم التلميحات عند الحاجة. هذه بيئة تدريبية تحاكي مجموعة محددة من الأوامر وليست نظام Cisco IOS حقيقياً.</p>
+<div class="grid">
+ <div class="field"><label for="iosScenario">سيناريو التدريب</label><select id="iosScenario"><option value="switch">إعداد محول S1</option><option value="router">إعداد موجه R1</option><option value="interface">تفعيل واجهة LAN</option></select></div>
+ <div class="field"><label>حالة الجهاز</label><div class="result" id="iosStatus">Switch — User EXEC</div></div>
+</div>
+<div class="result" style="background:#102a3a;color:#e7f5fb;font-family:Consolas,monospace;direction:ltr;text-align:left;min-height:210px;max-height:330px;overflow:auto" id="iosTerminal" aria-live="polite">Cisco IOS Training Simulator<br>Type enable to begin.<br></div>
+<div class="grid" style="margin-top:10px">
+ <div class="field"><label for="iosCommand">الأمر</label><input id="iosCommand" dir="ltr" placeholder="اكتب الأمر هنا مثل: enable" autocomplete="off"></div>
+ <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button id="iosSend">تنفيذ الأمر</button><button id="iosHint" type="button">تلميح</button><button id="iosReset" type="button">إعادة ضبط</button></div>
+</div>
+<div class="step" id="iosHintBox">ابدأ بكتابة enable ثم اضغط تنفيذ الأمر.</div>
+<h3>مهمة عملية: أكمل متطلبات السيناريو</h3>
+<ul id="iosChecklist"><li>الدخول إلى وضع الامتياز.</li><li>الدخول إلى وضع الإعداد العام.</li><li>تغيير اسم الجهاز إلى S1.</li><li>إعداد عنوان VLAN 1.</li><li>تفعيل الواجهة.</li><li>التحقق من الحالة وحفظ الإعداد.</li></ul>
+<div class="muted">الأوامر المدعومة: enable، configure terminal، hostname، interface vlan 1 أو gigabitEthernet 0/1، ip address، no shutdown، shutdown، exit، end، show ip interface brief، show running-config، copy running-config startup-config، ping.</div>
+</section>\n<section class="panel" id="packetLabs" style="margin-top:16px">
 <h2>مختبر تمارين Packet Tracer التفاعلية</h2>
 <p class="muted">تدرب على سيناريوهات مستوحاة من ملفات الأنشطة المرفقة. اقرأ المثال المحلول، ثم نفّذ المطلوب داخل المختبر واحصل على تقييم فوري.</p>
 <div class="grid" id="ptCards"></div>
@@ -114,4 +131,66 @@ ptCards.innerHTML=ptExercises.map(x=>'<button style="text-align:right;background
 ptCards.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>openPt(+b.dataset.pt));
 function openPt(id){const x=ptExercises.find(y=>y.id===id);ptWork.innerHTML='<h3>تمرين '+x.id+': '+x.title+'</h3><p>'+x.goal+'</p><details open><summary><b>مثال محلول: طريقة التطبيق</b></summary><p>'+x.example+'</p></details><h4>نفّذ الخطوات</h4><ol>'+x.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><h4>اختبر فهمك</h4><div id="ptQuestions">'+x.tasks.map((q,i)=>'<div class="step"><b>'+(i+1)+'. '+q.q+'</b><div>'+q.a.map((a,j)=>'<label style="display:block;margin:6px"><input type="radio" name="ptq'+i+'" value="'+j+'" style="width:auto"> '+a+'</label>').join('')+'</div><div id="ptFeedback'+i+'" class="muted"></div></div>').join('')+'</div><button id="ptGrade">تصحيح التمرين</button> <span id="ptScore" style="font-weight:bold"></span><div class="step"><b>طبّق في Cisco Packet Tracer</b><br>افتح Packet Tracer، أنشئ ملفاً جديداً، أضف الأجهزة المذكورة، وصلها بالكابلات المناسبة، ثم نفّذ أوامر CLI واختبارات التحقق الواردة في الخطوات. قارن النتيجة مع المثال المحلول.</div>';document.getElementById('ptGrade').onclick=()=>{let score=0;x.tasks.forEach((q,i)=>{let v=document.querySelector('input[name="ptq'+i+'"]:checked'),ok=v&&+v.value===q.correct;if(ok)score++;document.getElementById('ptFeedback'+i).innerHTML=(ok?'✓ إجابة صحيحة. ':'✗ ليست الإجابة الصحيحة. ')+q.why});document.getElementById('ptScore').textContent='النتيجة: '+score+' / '+x.tasks.length};}
 </script>
-</body></html>
+
+<script>
+(()=>{
+const terminal=document.getElementById('iosTerminal'),input=document.getElementById('iosCommand'),status=document.getElementById('iosStatus'),hintBox=document.getElementById('iosHintBox'),check=document.getElementById('iosChecklist');
+if(!terminal||!input)return;
+let state;
+const fresh=()=>({host:'Switch',mode:'user',iface:null,ip:'unassigned',mask:'unassigned',up:false,secret:false,motd:'',saved:false,scenario:'switch',done:new Set()});
+state=fresh();
+const prompt=()=>state.host+(state.mode==='user'?'>':state.mode==='priv'?'#':state.mode==='config'?'(config)#':state.mode==='interface'?'(config-if)#':'#');
+const write=(s)=>{terminal.textContent+=s+'\n';terminal.scrollTop=terminal.scrollHeight};
+const update=()=>{status.textContent=state.host+' — '+({user:'User EXEC',priv:'Privileged EXEC',config:'Global Configuration',interface:'Interface Configuration'}[state.mode]);renderChecklist()};
+const renderChecklist=()=>{
+let items=state.scenario==='router'?[
+['الدخول إلى وضع الامتياز',state.done.has('enable')],['الدخول إلى الإعداد العام',state.done.has('config')],['تسمية الجهاز R1',state.host==='R1'],['إعداد واجهة G0/0',state.iface==='GigabitEthernet0/0'&&state.ip!=='unassigned'],['تفعيل الواجهة',state.up],['حفظ الإعدادات',state.saved]
+]:[
+['الدخول إلى وضع الامتياز',state.done.has('enable')],['الدخول إلى وضع الإعداد العام',state.done.has('config')],['تغيير اسم الجهاز إلى S1',state.host==='S1'],['إعداد عنوان الواجهة',state.ip!=='unassigned'],['تفعيل الواجهة',state.up],['حفظ الإعداد',state.saved]
+];
+check.innerHTML=items.map(x=>'<li>'+ (x[1]?'✓ ':'○ ')+x[0]+'</li>').join('');
+};
+const reset=()=>{
+state=fresh();state.scenario=document.getElementById('iosScenario').value;
+if(state.scenario==='router')state.host='Router';
+if(state.scenario==='interface'){state.host='R1';state.mode='priv';state.done.add('enable');}
+terminal.textContent='Cisco IOS Training Simulator\nTraining device ready.\nType ? for supported commands.\n';
+write(prompt());update();hintBox.textContent='ابدأ بالأمر enable إذا كنت في وضع المستخدم.';
+};
+const execute=(raw)=>{
+const cmd=raw.trim(),c=cmd.toLowerCase().replace(/\s+/g,' ');
+if(!cmd)return;
+write(prompt()+' '+cmd);
+if(c==='?'){write('enable | configure terminal | hostname | interface | ip address | no shutdown | shutdown | exit | end | show ip interface brief | show running-config | copy running-config startup-config | ping');return}
+if(c==='enable'){state.mode='priv';state.done.add('enable');write('Privileged EXEC enabled.');}
+else if(c==='configure terminal'||c==='conf t'){if(state.mode!=='priv'){write('% Invalid input: use enable first.');}else{state.mode='config';state.done.add('config');write('Enter configuration commands, one per line. End with CNTL/Z.');}}
+else if(c.startsWith('hostname ')){if(state.mode!=='config'){write('% Command available in global configuration mode.');}else{state.host=cmd.split(/\s+/)[1];write('Hostname set to '+state.host+'.');}}
+else if(c.startsWith('interface ')){if(state.mode!=='config'){write('% Enter configure terminal first.');}else{let name=cmd.slice(10).trim();state.iface=/vlan\s*1/i.test(name)?'Vlan1':/gigabit/i.test(name)?'GigabitEthernet0/1':/g0\/0/i.test(name)?'GigabitEthernet0/0':name;state.mode='interface';write('Configuring interface '+state.iface+'.');}}
+else if(c.startsWith('ip address ')){if(state.mode!=='interface'){write('% Enter interface configuration mode first.');}else{let p=cmd.split(/\s+/);if(p.length!==4||!/^\d+\.\d+\.\d+\.\d+$/.test(p[2])||!/^\d+\.\d+\.\d+\.\d+$/.test(p[3]))write('% Invalid IP address or subnet mask.');else{state.ip=p[2];state.mask=p[3];write('IP address configured.');}}}
+else if(c==='no shutdown'){if(state.mode!=='interface'){write('% This command requires interface configuration mode.');}else{state.up=true;write('Interface '+state.iface+', changed state to up.');}}
+else if(c==='shutdown'){if(state.mode!=='interface'){write('% This command requires interface configuration mode.');}else{state.up=false;write('Interface '+state.iface+', changed state to administratively down.');}}
+else if(c==='exit'){if(state.mode==='interface')state.mode='config';else if(state.mode==='config')state.mode='priv';else state.mode='user';write('Leaving current mode.');}
+else if(c==='end'){state.mode='priv';write('Returned to privileged EXEC mode.');}
+else if(c==='show ip interface brief'){if(state.mode==='user'){write('% Invalid input: use enable first.');}else{write('Interface              IP-Address      Status');write((state.iface||'Vlan1').padEnd(23)+(state.ip.padEnd(16))+(state.up?'up/up':'administratively down/down'));}}
+else if(c==='show running-config'){if(state.mode==='user'){write('% Privileged EXEC required.');}else{write('hostname '+state.host);if(state.secret)write('enable secret *****');write('interface '+(state.iface||'Vlan1'));write(' ip address '+state.ip+' '+state.mask);write(state.up?' no shutdown':' shutdown');}}
+else if(c==='copy running-config startup-config'||c==='write memory'){if(state.mode==='user'){write('% Privileged EXEC required.');}else{state.saved=true;write('Building configuration...');write('[OK] Configuration saved to startup-config.');}}
+else if(c.startsWith('ping ')){let target=cmd.split(/\s+/)[1];if(!state.up||state.ip==='unassigned')write('Success rate is 0 percent (0/5). Check interface IP and status.');else write('Sending 5, 100-byte ICMP Echos to '+target+'...\n!!!!!\nSuccess rate is 100 percent (5/5) — simulated result.');}
+else write('% Invalid input detected. Type ? for supported commands.');
+update();write(prompt());
+};
+document.getElementById('iosSend').onclick=()=>{execute(input.value);input.value='';input.focus()};
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){execute(input.value);input.value='';}});
+document.getElementById('iosReset').onclick=reset;
+document.getElementById('iosScenario').onchange=reset;
+document.getElementById('iosHint').onclick=()=>{
+let hints={
+switch:'جرّب: enable ← configure terminal ← hostname S1 ← interface vlan 1 ← ip address 192.168.1.253 255.255.255.0 ← no shutdown ← end ← copy running-config startup-config',
+router:'جرّب: enable ← configure terminal ← hostname R1 ← interface gigabitEthernet 0/0 ← ip address 192.168.10.1 255.255.255.0 ← no shutdown ← end ← copy running-config startup-config',
+interface:'أنت في وضع الامتياز. ادخل configure terminal ثم interface gigabitEthernet 0/0، ثم اضبط العنوان وفعل الواجهة.'
+};
+hintBox.textContent=hints[state.scenario];
+};
+reset();
+})();
+</script>
+\n</body></html>
