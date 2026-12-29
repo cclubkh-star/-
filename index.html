@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مبادئ شبكات الحاسب</title>
+<style>
+:root{--navy:#12334a;--blue:#087eae;--bg:#f3f7fa;--line:#d8e3ea;--ink:#203747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+header{background:linear-gradient(120deg,#12334a,#087eae);color:white;padding:28px max(5vw,18px)}
+header h1{margin:0;font-size:clamp(24px,4vw,38px)}header p{margin:8px 0 0;color:#e4f3fa}
+main{max-width:1100px;margin:24px auto;padding:0 16px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:9px 14px;background:#087eae;color:white}
+.tabs button{background:white;color:#24516b;border:1px solid var(--line)}.tabs button.active{background:#dff2fa;border-color:#78bddb;font-weight:bold}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 5px 18px #12334a0a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field label{display:block;font-size:13px;color:#567;margin-bottom:5px}
+input,select{width:100%;padding:10px;border:1px solid #cbd9e2;border-radius:8px;font:inherit}
+.result,.step{margin-top:14px;padding:14px;border-radius:10px;background:#f0f7fa;line-height:2}
+.layer{display:inline-block;background:#e6f2f8;padding:9px 12px;border-radius:8px;margin:4px;font-size:13px}
+.node{border:1px solid #cbd9e2;border-radius:10px;padding:12px;background:#fff;min-width:120px;text-align:center}
+.canvas{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:160px;border:1px dashed #9db7c8;border-radius:12px;padding:14px;margin-top:12px}
+small{color:#607785}.muted{color:#607785;font-size:13px}
+footer{max-width:1100px;margin:24px auto;padding:0 16px 30px;color:#607785;font-size:12px}
+@media(max-width:600px){.panel{padding:14px}}
+</style></head>
+<body>
+<header><h1>مبادئ شبكات الحاسب</h1><p>بيئة تعليمية تفاعلية — فصول المقرر ومختبرات الشبكات</p></header>
+<main>
+<section class="panel">
+<h2>المختبر التفاعلي</h2><p class="muted">اختر التجربة. هذه محاكاة تعليمية داخل المتصفح وليست اتصالاً بأجهزة فعلية.</p>
+<nav class="tabs">
+<button class="active" data-tab="osi">تغليف البيانات OSI</button><button data-tab="transport">TCP وUDP</button><button data-tab="subnet">حاسبة IPv4</button><button data-tab="lan">بناء شبكة LAN</button>
+</nav>
+<div id="lab"></div>
+</section>
+<section class="panel" style="margin-top:16px">
+<h2>هيكل المقرر</h2><div class="grid" id="chapters"></div>
+<p class="muted">النسخة السابقة من محتوى المقرر محفوظة في الملف المضغوط الموجود في جذر المستودع.</p>
+</section>
+</main>
+<footer>مقرر مبادئ شبكات الحاسب — نسخة تطويرية. يرجى مراجعة المحتوى العلمي ومطابقته مع عروض المقرر قبل الاعتماد النهائي.</footer>
+<script>
+const chapters=['استكشاف الشبكة','تكوين نظام تشغيل شبكة','بروتوكولات واتصالات الشبكة','الوصول للشبكة','Ethernet','طبقة الشبكة','طبقة النقل','عنونة IP','تقسيم شبكات IP إلى شبكات فرعية','طبقة التطبيق','بناء شبكة صغيرة'];
+document.getElementById('chapters').innerHTML=chapters.map((x,i)=>'<div class="step"><b>الفصل '+(i+1)+'</b><br>'+x+'</div>').join('');
+const lab=document.getElementById('lab');let osi=0,mode='tcp',nodes=[],links=[],selected=null,connect=false;
+const layers=[['التطبيق','Application Data','بيانات التطبيق.'],['النقل','TCP Segment / UDP Datagram','تضاف معلومات المنافذ والنقل.'],['الشبكة','IP Packet','تضاف عناوين IP للمصدر والوجهة.'],['ربط البيانات','Ethernet Frame','تضاف عناوين MAC ومعلومات الإطار.'],['الفيزيائية','Bits','تتحول البيانات إلى بتات على الوسط الناقل.']];
+function showOSI(){lab.innerHTML='<h3>رحلة البيانات عبر طبقات OSI</h3><div>'+layers.map((x,i)=>'<span class="layer" style="'+(i<=osi?'background:#d7f4e9':'')+'">'+x[0]+'</span>').join(' ← ')+'</div><div class="step"><b>'+layers[osi][0]+' — '+layers[osi][1]+'</b><br>'+layers[osi][2]+'</div><p>الخطوة '+(osi+1)+' من 5</p><button id="prev">السابق</button> <button id="next">'+(osi===4?'إعادة':'التالي')+'</button>';document.getElementById('prev').onclick=()=>{osi=Math.max(0,osi-1);showOSI()};document.getElementById('next').onclick=()=>{osi=osi===4?0:osi+1;showOSI()}}
+function showTransport(){lab.innerHTML='<h3>مقارنة TCP وUDP</h3><button id="tcp">TCP</button> <button id="udp">UDP</button><div class="result" id="transportResult"></div>';const draw=()=>document.getElementById('transportResult').innerHTML=mode==='tcp'?'<b>المصافحة الثلاثية:</b><p>العميل — SYN → الخادم</p><p>العميل ← SYN-ACK — الخادم</p><p>العميل — ACK → الخادم</p><p>ينشأ الاتصال ثم يبدأ تبادل البيانات مع آليات موثوقية وترتيب.</p>':'<b>UDP:</b><p>المرسل — Datagram → المستقبل</p><p>لا توجد مصافحة مسبقة ولا ضمان تسليم أو ترتيب على مستوى UDP نفسه.</p>';document.getElementById('tcp').onclick=()=>{mode='tcp';draw()};document.getElementById('udp').onclick=()=>{mode='udp';draw()};draw()}
+function ipNum(s){let a=s.split('.');if(a.length!==4||a.some(x=>!/^(0|[1-9][0-9]{0,2})$/.test(x)||+x>255))return null;return a.reduce((n,x)=>(n*256+ +x)>>>0,0)>>>0}
+function ipText(n){return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.')}
+function showSubnet(){lab.innerHTML='<h3>حاسبة IPv4 وSubnetting</h3><div class="grid"><div class="field"><label>عنوان IPv4</label><input id="ip" value="192.168.10.25"></div><div class="field"><label>Prefix</label><input id="prefix" type="number" min="0" max="32" value="24"></div></div><p><button id="calc">احسب</button></p><div class="result" id="subresult"></div>';document.getElementById('calc').onclick=calc;calc()}
+function calc(){let ip=ipNum(document.getElementById('ip').value),p=+document.getElementById('prefix').value,o=document.getElementById('subresult');if(ip===null||!Number.isInteger(p)||p<0||p>32){o.textContent='تحقق من عنوان IPv4 والبادئة من 0 إلى 32.';return}let mask=p===0?0:(0xffffffff<<(32-p))>>>0,net=(ip&mask)>>>0,bcast=(net|(~mask>>>0))>>>0,total=2**(32-p),first=p<=30?net+1:net,last=p<=30?bcast-1:bcast,hosts=p<=30?total-2:(p===31?2:1);o.innerHTML='قناع الشبكة: <b>'+ipText(mask)+'</b><br>عنوان الشبكة: <b>'+ipText(net)+'</b><br>عنوان البث: <b>'+ipText(bcast)+'</b><br>أول عنوان: <b>'+ipText(first)+'</b><br>آخر عنوان: <b>'+ipText(last)+'</b><br>عدد عناوين المضيفين وفق الحساب التقليدي: <b>'+hosts.toLocaleString('en-US')+'</b>'}
+const types={pc:['حاسب','💻'],switch:['Switch','🔀'],router:['Router','📡'],server:['Server','🗄️']};
+function showLAN(){lab.innerHTML='<h3>مختبر بناء شبكة LAN</h3><div class="tabs"><button data-add="pc">＋ حاسب</button><button data-add="switch">＋ محوّل</button><button data-add="router">＋ موجّه</button><button data-add="server">＋ خادم</button><button id="wire">توصيل جهازين</button><button id="reset">إعادة ضبط</button></div><div class="canvas" id="canvas"></div><div class="grid"><div class="field"><label>المصدر</label><select id="from"></select></div><div class="field"><label>الوجهة</label><select id="to"></select></div></div><p><button id="ping">اختبار Ping افتراضي</button></p><div class="result" id="pingResult">أضف أجهزة ثم اربطها لاختبار الاتصال.</div>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let t=b.dataset.add,id=nodes.length+1;nodes.push({id,t,ip:t==='switch'?'':t==='router'?'192.168.1.1':t==='server'?'192.168.1.20':'192.168.1.'+(10+id)});drawLAN()});document.getElementById('wire').onclick=()=>{connect=!connect;selected=null;document.getElementById('pingResult').textContent=connect?'اختر الجهاز الأول ثم الثاني لإنشاء وصلة.':'تم إيقاف وضع التوصيل.'};document.getElementById('reset').onclick=()=>{nodes=[];links=[];showLAN()};document.getElementById('ping').onclick=ping;drawLAN()}
+function drawLAN(){let c=document.getElementById('canvas');if(!c)return;c.innerHTML=nodes.map(n=>'<div class="node" data-node="'+n.id+'">'+types[n.t][1]+'<br><b>'+types[n.t][0]+' '+n.id+'</b><br>'+(n.t==='switch'?'': '<input data-ip="'+n.id+'" value="'+n.ip+'" aria-label="IP">')+'<br><small>وصلات: '+links.filter(l=>l.includes(n.id)).length+'</small></div>').join('')||'أضف أجهزة من الأزرار أعلاه';c.querySelectorAll('[data-node]').forEach(el=>el.onclick=e=>{if(e.target.tagName==='INPUT')return;let id=+el.dataset.node;if(connect){if(selected===null)selected=id;else{if(selected!==id)links.push([selected,id]);selected=null;connect=false;document.getElementById('pingResult').textContent='تم إنشاء الوصلة.'}drawLAN()}});c.querySelectorAll('[data-ip]').forEach(el=>el.onchange=()=>{let n=nodes.find(x=>x.id===+el.dataset.ip);n.ip=el.value.trim()});let ends=nodes.filter(n=>n.t!=='switch'),opts=ends.map(n=>'<option value="'+n.id+'">'+types[n.t][0]+' '+n.id+'</option>').join('');document.getElementById('from').innerHTML=opts;document.getElementById('to').innerHTML=opts;if(ends.length>1)document.getElementById('to').selectedIndex=1}
+function path(a,b){let seen=new Set([a]),q=[a];while(q.length){let x=q.shift();if(x===b)return true;links.forEach(l=>{let y=l[0]===x?l[1]:l[1]===x?l[0]:null;if(y!==null&&!seen.has(y)){seen.add(y);q.push(y)}})}return false}
+function ping(){let a=nodes.find(n=>n.id===+document.getElementById('from').value),b=nodes.find(n=>n.id===+document.getElementById('to').value),o=document.getElementById('pingResult');if(!a||!b||a.id===b.id){o.textContent='اختر جهازين مختلفين.';return}let x=ipNum(a.ip),y=ipNum(b.ip);if(x===null||y===null){o.textContent='أحد العنوانين غير صالح.';return}if(!path(a.id,b.id)){o.textContent='Request timed out: لا يوجد مسار توصيل.';return}if((x&0xffffff00)!==(y&0xffffff00)){o.textContent='Destination unreachable: الشبكتان مختلفتان وفق /24 ولا يوجد توجيه مطبق.';return}o.innerHTML='<b style="color:green">نجح الاختبار الافتراضي</b><br>4 حزم مرسلة، 4 مستلمة، 0% فقدان. (محاكاة تعليمية وليست حزم Ping فعلية)'}
+function tab(t){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='osi'){osi=0;showOSI()}if(t==='transport')showTransport();if(t==='subnet')showSubnet();if(t==='lan')showLAN()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));tab('osi');
+</script></body></html>
