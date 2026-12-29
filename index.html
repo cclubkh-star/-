@@ -119,7 +119,7 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 </style></head>
 <body>
 <header><h1>مبادئ شبكات الحاسب</h1><p>بيئة تعليمية تفاعلية — تعلّم المفاهيم، وطبّق مهارات الشبكات، واختبر فهمك في مكان واحد.</p></header>
-<nav class="site-nav" aria-label="التنقل الرئيسي"><a href="#courseArea">الفصول والدروس</a><a href="#packetLabs">تمارين Packet Tracer</a><a href="#iosLab">مختبر Cisco IOS</a><a href="#lab">المختبر التفاعلي</a></nav>
+<nav class="site-nav" aria-label="التنقل الرئيسي"><a href="#courseArea">الفصول والدروس</a><a href="#packetLabs">تمارين Packet Tracer</a><a href="#iosLab">مختبر Cisco IOS</a><a href="#interactiveLab">المختبر التفاعلي</a></nav>
 <main>
 <section class="editorial-hero" aria-label="مقدمة المقرر">
  <div class="hero-copy">
@@ -186,24 +186,29 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 </section>
 <footer>مقرر مبادئ شبكات الحاسب — نسخة تطويرية. يرجى مراجعة المحتوى العلمي ومطابقته مع عروض المقرر قبل الاعتماد النهائي.</footer>
 <script>
-/* إظهار القسم المطلوب كواجهة مستقلة عند الضغط على عنصر القائمة */
+/* التنقل بين واجهات المقرر والمختبرات دون تمرير الصفحة */
 (()=>{
- const links=[...document.querySelectorAll('.site-nav a')];
+ const menuLinks=[...document.querySelectorAll('.site-nav a')];
  const managed=['courseArea','packetLabs','iosLab','interactiveLab'];
  const panels=managed.map(id=>document.getElementById(id)).filter(Boolean);
  function showPanel(id){
   panels.forEach(panel=>{panel.hidden=panel.id!==id;});
-  links.forEach(link=>{
+  menuLinks.forEach(link=>{
    const active=link.getAttribute('href')==='#'+id;
    link.setAttribute('aria-current',active?'page':'false');
   });
-  const target=document.getElementById(id);
-  if(target){history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
+  if(document.getElementById(id)){
+   history.replaceState(null,'','#'+id);
+   window.scrollTo({top:0,behavior:'smooth'});
+  }
  }
  panels.forEach(panel=>panel.hidden=true);
- links.forEach(link=>{
-  const id=(link.getAttribute('href')||'').slice(1);
-  if(managed.includes(id))link.addEventListener('click',event=>{event.preventDefault();showPanel(id);});
+ document.querySelectorAll('a[href="#courseArea"],a[href="#packetLabs"],a[href="#iosLab"],a[href="#interactiveLab"],a[href="#lab"]').forEach(link=>{
+  link.addEventListener('click',event=>{
+   event.preventDefault();
+   const requested=link.getAttribute('href').slice(1);
+   showPanel(requested==='lab'?'interactiveLab':requested);
+  });
  });
  if(location.hash&&managed.includes(location.hash.slice(1)))showPanel(location.hash.slice(1));
 })();</script>
