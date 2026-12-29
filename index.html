@@ -150,7 +150,7 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 <section class="panel" id="interactiveLab">
 <h2>المختبر التفاعلي</h2><p class="muted">اختر التجربة. هذه محاكاة تعليمية داخل المتصفح وليست اتصالاً بأجهزة فعلية.</p>
 <nav class="tabs">
-<button class="active" data-tab="osi">تغليف البيانات OSI</button><button data-tab="transport">TCP وUDP</button><button data-tab="subnet">حاسبة IPv4</button><button data-tab="lan">بناء شبكة LAN</button>
+<button class="active" data-tab="osi">نموذج TCP/IP (4 طبقات)</button><button data-tab="transport">TCP وUDP</button><button data-tab="subnet">حاسبة IPv4</button><button data-tab="lan">بناء شبكة LAN</button>
 </nav>
 <div id="lab"></div>
 </section>
@@ -190,31 +190,28 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 const chapters=['استكشاف الشبكة','تكوين نظام تشغيل شبكة','بروتوكولات واتصالات الشبكة','الوصول للشبكة','Ethernet','طبقة الشبكة','طبقة النقل','عنونة IP','تقسيم شبكات IP إلى شبكات فرعية','طبقة التطبيق','بناء شبكة صغيرة'];
 document.getElementById('chapters').innerHTML=chapters.map((x,i)=>'<div class="step"><b>الفصل '+(i+1)+'</b><br>'+x+'</div>').join('');
 const lab=document.getElementById('lab');let osi=0,mode='tcp',nodes=[],links=[],selected=null,connect=false;
-const layers=[['التطبيق','Application Data','بيانات التطبيق.'],['النقل','TCP Segment / UDP Datagram','تضاف معلومات المنافذ والنقل.'],['الشبكة','IP Packet','تضاف عناوين IP للمصدر والوجهة.'],['ربط البيانات','Ethernet Frame','تضاف عناوين MAC ومعلومات الإطار.'],['الفيزيائية','Bits','تتحول البيانات إلى بتات على الوسط الناقل.']];
+const layers=[['التطبيق','Application Data','تقدم خدمات الشبكة للتطبيقات مثل الويب والبريد ونقل الملفات.'],['النقل','TCP Segment / UDP Datagram','تحدد الاتصال بين التطبيقات باستخدام أرقام المنافذ، وتوفر TCP موثوقية وترتيباً بينما UDP أبسط وأقل آليات تحكماً.'],['الإنترنت','IP Packet','تضيف عناوين IP للمصدر والوجهة وتساعد على توجيه الحزم بين الشبكات.'],['الوصول إلى الشبكة','Frame / Bits','تتعامل مع نقل البيانات عبر الوسط المحلي، بما في ذلك الإطارات وعناوين MAC والإشارات أو البتات.']];
 let osiDirection='encap';
 function showOSI(){
- const names=['التطبيق','النقل','الشبكة','ربط البيانات','الفيزيائية'];
- const payload=['بيانات التطبيق','مقطع TCP / مخطط UDP','حزمة IP','إطار Ethernet','بتات'];
- const descriptions=['تبدأ الرحلة ببيانات التطبيق التي يريد المستخدم إرسالها.','تضيف طبقة النقل معلومات المنافذ وتقسم البيانات إلى مقاطع TCP أو مخططات UDP.','تضيف طبقة الشبكة عناوين IP للمصدر والوجهة لتكوين الحزمة.','تضيف طبقة ربط البيانات عناوين MAC ومعلومات الإطار المحلي.','تتحول البيانات إلى بتات تنتقل عبر الوسط الناقل.'];
- const index=osiDirection==='encap'?osi:4-osi;
- const completed=osiDirection==='encap'?index+1:5-index;
- const current=names[index];
+ const names=layers.map(x=>x[0]),payload=layers.map(x=>x[1]),descriptions=layers.map(x=>x[2]);
+ const index=osiDirection==='encap'?osi:3-osi;
+ const completed=osiDirection==='encap'?index+1:4-index;
  const diagram=names.map((name,i)=>{
   const active=i===index,done=osiDirection==='encap'?i<=index:i>=index;
   return '<div class="osi-layer '+(active?'is-active':'')+' '+(done?'is-done':'')+'"><span class="osi-layer-no">'+(i+1)+'</span><div><b>'+name+'</b><small>'+payload[i]+'</small></div><span class="osi-state">'+(active?'أنت هنا':done?'تمت':'بانتظار')+'</span></div>';
  }).join('');
- const chips=osiDirection==='encap'?['بيانات','Segment','Packet','Frame','Bits']:['Bits','Frame','Packet','Segment','بيانات'];
- lab.innerHTML='<div class="osi-head"><div><span class="eyebrow">محاكاة بصرية تفاعلية</span><h3>رحلة البيانات عبر طبقات النموذج</h3><p class="muted">تابع كيف تضاف معلومات التحكم أثناء التغليف، ثم تزال بالترتيب العكسي عند الاستقبال.</p></div><div class="osi-progress"><b>'+completed+'</b><small>من 5 مراحل</small></div></div>'+
+ const chips=osiDirection==='encap'?['بيانات','Segment / Datagram','Packet','Frame']:['Frame','Packet','Segment / Datagram','بيانات'];
+ lab.innerHTML='<div class="osi-head"><div><span class="eyebrow">محاكاة بصرية تفاعلية</span><h3>نموذج TCP/IP — أربع طبقات</h3><p class="muted">تابع تغليف البيانات عبر الطبقات الأربع، ثم فك التغليف بالترتيب العكسي عند الاستقبال.</p></div><div class="osi-progress"><b>'+completed+'</b><small>من 4 مراحل</small></div></div>'+
  '<div class="osi-mode"><button id="osiEncap" class="'+(osiDirection==='encap'?'selected':'')+'">تغليف البيانات ↓</button><button id="osiDecap" class="'+(osiDirection==='decap'?'selected':'')+'">فك التغليف ↑</button></div>'+
  '<div class="osi-flow"><div class="osi-device">'+(osiDirection==='encap'?'المرسل':'المستقبل')+'</div><div class="osi-stack">'+diagram+'</div><div class="osi-device">'+(osiDirection==='encap'?'الوسط الناقل':'التطبيق المستقبِل')+'</div></div>'+
  '<div class="osi-pdu"><small>تسلسل وحدات البيانات في هذا الاتجاه</small><div>'+chips.map((v,i)=>'<span class="'+(i===osi?'current':'')+'">'+v+'</span>').join('<i>←</i>')+'</div></div>'+
- '<div class="osi-explain"><div class="osi-explain-tag">المرحلة '+(index+1)+' / 5</div><b>'+current+' — '+payload[index]+'</b><p>'+descriptions[index]+'</p></div>'+
- '<div class="osi-controls"><button id="prev" '+(osi===0?'disabled':'')+'>المرحلة السابقة</button><span>'+(osiDirection==='encap'?'من التطبيق إلى الوسط':'من الوسط إلى التطبيق')+'</span><button id="next">'+(osi===4?'إعادة من البداية':'المرحلة التالية')+'</button></div>'+
- '<p class="osi-footnote">ملاحظة تعليمية: يعرض هذا المختبر خمس مراحل مبسطة كما في محتوى المنصة، ولا يمثل الطبقات السبع لنموذج OSI التفصيلي.</p>';
+ '<div class="osi-explain"><div class="osi-explain-tag">المرحلة '+(index+1)+' / 4</div><b>'+names[index]+' — '+payload[index]+'</b><p>'+descriptions[index]+'</p></div>'+
+ '<div class="osi-controls"><button id="prev" '+(osi===0?'disabled':'')+'>المرحلة السابقة</button><span>'+(osiDirection==='encap'?'من التطبيق إلى الوصول للشبكة':'من الوصول للشبكة إلى التطبيق')+'</span><button id="next">'+(osi===3?'إعادة من البداية':'المرحلة التالية')+'</button></div>'+
+ '<p class="osi-footnote">يعرض هذا المختبر نموذج TCP/IP ذي الطبقات الأربع: التطبيق، النقل، الإنترنت، والوصول إلى الشبكة. قد تختلف تفاصيل تمثيل بعض الوظائف بحسب المرجع التعليمي.</p>';
  document.getElementById('osiEncap').onclick=()=>{osiDirection='encap';osi=0;showOSI()};
  document.getElementById('osiDecap').onclick=()=>{osiDirection='decap';osi=0;showOSI()};
  document.getElementById('prev').onclick=()=>{osi=Math.max(0,osi-1);showOSI()};
- document.getElementById('next').onclick=()=>{osi=osi===4?0:osi+1;showOSI()};
+ document.getElementById('next').onclick=()=>{osi=osi===3?0:osi+1;showOSI()};
 }
 function showTransport(){lab.innerHTML='<h3>مقارنة TCP وUDP</h3><button id="tcp">TCP</button> <button id="udp">UDP</button><div class="result" id="transportResult"></div>';const draw=()=>document.getElementById('transportResult').innerHTML=mode==='tcp'?'<b>المصافحة الثلاثية:</b><p>العميل — SYN → الخادم</p><p>العميل ← SYN-ACK — الخادم</p><p>العميل — ACK → الخادم</p><p>ينشأ الاتصال ثم يبدأ تبادل البيانات مع آليات موثوقية وترتيب.</p>':'<b>UDP:</b><p>المرسل — Datagram → المستقبل</p><p>لا توجد مصافحة مسبقة ولا ضمان تسليم أو ترتيب على مستوى UDP نفسه.</p>';document.getElementById('tcp').onclick=()=>{mode='tcp';draw()};document.getElementById('udp').onclick=()=>{mode='udp';draw()};draw()}
 function ipNum(s){let a=s.split('.');if(a.length!==4||a.some(x=>!/^(0|[1-9][0-9]{0,2})$/.test(x)||+x>255))return null;return a.reduce((n,x)=>(n*256+ +x)>>>0,0)>>>0}
