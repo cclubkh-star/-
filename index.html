@@ -78,6 +78,29 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 #chapterCards button small{font-size:11px}
 #chapterCards button:hover{border-color:#8acbd2!important;background:#f0faf9!important}
 @media(max-width:760px){.editorial-hero{grid-template-columns:1fr;gap:18px;padding:22px 18px}.hero-art{min-height:220px;order:-1}.hero-copy h2{font-size:30px}.hero-facts{gap:18px}.hero-facts b{font-size:20px}}
+/* Chapter learning experience */
+#chapterDetail{padding:clamp(17px,3vw,28px);background:linear-gradient(155deg,#fff 0%,#f8fbfd 100%);border:1px solid #e2ebf1;border-radius:18px}
+.chapter-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#718493;font-size:11px;padding-bottom:13px;border-bottom:1px solid #e8eef2}
+.chapter-level{padding:4px 10px;background:#e8f6f4;color:#087c78;border-radius:20px;font-weight:700}
+.chapter-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 0}
+.chapter-heading h3{font-size:clamp(21px,3vw,29px);color:#12334a;margin:0 0 7px}
+.chapter-heading p{margin:0;color:#607789;max-width:760px}
+.chapter-number{font-size:clamp(38px,7vw,65px);font-weight:800;line-height:1;color:#d7e9ee;letter-spacing:-3px}
+.chapter-section-title{display:flex;align-items:center;gap:11px;margin:24px 0 12px}
+.chapter-section-title>span{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#e7f5f5;color:#087d82;font-size:11px;font-weight:800}
+.chapter-section-title div{display:flex;flex-direction:column;gap:0}.chapter-section-title b{color:#173c53;font-size:15px}.chapter-section-title small{font-size:11px;color:#7b8d99}
+.objective-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.objective-card{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid #e1ebf0;background:#fff;border-radius:12px;min-height:76px}
+.objective-card span{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:8px;background:#edf5fa;color:#087eae;font-size:10px;font-weight:800}.objective-card b{font-size:13px;color:#35566a;font-weight:600}
+.radial-map{display:grid;grid-template-columns:1fr;gap:13px;padding:20px;border:1px solid #e2edf1;border-radius:16px;background:radial-gradient(circle at center,#e8f6f5 0,#f7fbfc 43%,#f1f7fa 100%);overflow:hidden}
+.radial-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:84px;max-width:300px;width:100%;justify-self:center;padding:12px 20px;border-radius:15px;background:linear-gradient(130deg,#12334a,#087e91);color:white;box-shadow:0 9px 20px #12334a24}.radial-center small{color:#bde8e5;font-size:10px}.radial-center b{font-size:15px}
+.radial-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.radial-topic{display:flex;align-items:center;gap:9px;padding:12px 13px;min-height:56px;background:#fff;border:1px solid #dfeaf0;border-radius:11px;color:#35576a;font-size:12px;font-weight:700;box-shadow:0 3px 9px #173d5108}
+.radial-topic i{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#10a69d;box-shadow:0 0 0 4px #e4f5f2}
+.chapter-activity{display:flex;gap:13px;align-items:flex-start;padding:16px;border-radius:14px;background:linear-gradient(110deg,#edf8f7,#f1f7fb);border:1px solid #dcefeb}.activity-mark{flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#087e91;color:white;font-size:19px}.chapter-activity b{color:#14536a}.chapter-activity p{margin:4px 0 0;color:#496577;font-size:13px}
+.review-list{display:grid;gap:8px}.review-question{border:1px solid #e0eaf0;border-radius:11px;background:#fff;overflow:hidden}.review-question summary{display:flex;align-items:center;gap:10px;list-style:none;padding:12px 14px;cursor:pointer;color:#315368;font-size:13px;font-weight:700}.review-question summary::-webkit-details-marker{display:none}.review-question summary span{width:24px;height:24px;display:grid;place-items:center;background:#edf6f8;color:#087e91;border-radius:7px;font-size:11px}.review-question[open]{border-color:#a9d5d7}.review-question p{margin:0;padding:0 48px 14px;color:#557083;font-size:13px}
+.chapter-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid #e7eef2}.chapter-pagination span{font-size:11px;color:#81919d}.chapter-pagination button{font-size:12px;padding:8px 13px}.chapter-pagination button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+@media(max-width:600px){.chapter-heading{align-items:flex-start}.chapter-number{font-size:42px}.radial-map{padding:13px}.radial-branches{grid-template-columns:1fr}.chapter-pagination{flex-wrap:wrap}.chapter-pagination span{order:3;width:100%;text-align:center}.review-question p{padding-right:48px}}
 </style></head>
 <body>
 <header><h1>مبادئ شبكات الحاسب</h1><p>بيئة تعليمية تفاعلية — تعلّم المفاهيم، وطبّق مهارات الشبكات، واختبر فهمك في مكان واحد.</p></header>
@@ -185,7 +208,22 @@ const courseData=[
 ];
 const cards=document.getElementById('chapterCards'),detail=document.getElementById('chapterDetail'),search=document.getElementById('chapterSearch');
 function renderCards(filter=''){cards.innerHTML=courseData.filter(x=>(x.t+' '+x.en+' '+x.topics.join(' ')).toLowerCase().includes(filter.toLowerCase())).map(x=>'<button style="text-align:right;background:#f0f7fa;color:#234;border:1px solid #d8e3ea" data-ch="'+x.n+'"><b>الفصل '+x.n+'</b><br>'+x.t+'<br><small>'+x.en+'</small></button>').join('')||'<p>لا توجد نتائج مطابقة.</p>';cards.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>renderDetail(+b.dataset.ch))}
-function renderDetail(n){const x=courseData.find(y=>y.n===n);detail.innerHTML='<h3>الفصل '+x.n+': '+x.t+'</h3><p>'+x.intro+'</p><h4>الأهداف التعليمية</h4><ul>'+x.obj.map(v=>'<li>'+v+'</li>').join('')+'</ul><h4>الموضوعات الأساسية</h4><ul>'+x.topics.map(v=>'<li>'+v+'</li>').join('')+'</ul><div class="step"><b>نشاط عملي:</b><br>'+x.activity+'</div><h4>أسئلة مراجعة</h4>'+x.q.map((q,i)=>'<details style="padding:9px;border-bottom:1px solid #ddd"><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join('')}
+function renderDetail(n){
+ const x=courseData.find(y=>y.n===n);if(!x)return;
+ detail.innerHTML='<div class="chapter-topline"><span>مسار التعلم / الفصل '+x.n+' من 11</span><span class="chapter-level">محتوى تعليمي</span></div>'+
+ '<div class="chapter-heading"><div><h3>الفصل '+x.n+': '+x.t+'</h3><p>'+x.intro+'</p></div><div class="chapter-number">'+String(x.n).padStart(2,'0')+'</div></div>'+
+ '<div class="chapter-section-title"><span>01</span><div><b>الأهداف التعليمية</b><small>ما المتوقع أن تتعلمه في هذا الفصل؟</small></div></div>'+
+ '<div class="objective-grid">'+x.obj.map((v,i)=>'<div class="objective-card"><span>0'+(i+1)+'</span><b>'+v+'</b></div>').join('')+'</div>'+
+ '<div class="chapter-section-title"><span>02</span><div><b>خريطة المفاهيم</b><small>الموضوعات الرئيسية المرتبطة بموضوع الفصل</small></div></div>'+
+ '<div class="radial-map"><div class="radial-center"><small>الفصل '+x.n+'</small><b>'+x.t+'</b></div><div class="radial-branches">'+x.topics.map(v=>'<div class="radial-topic"><i></i><span>'+v+'</span></div>').join('')+'</div></div>'+
+ '<div class="chapter-section-title"><span>03</span><div><b>النشاط العملي</b><small>حوّل المفهوم إلى تطبيق</small></div></div>'+
+ '<div class="chapter-activity"><div class="activity-mark">↗</div><div><b>مهمتك في هذا الفصل</b><p>'+x.activity+'</p></div></div>'+
+ '<div class="chapter-section-title"><span>04</span><div><b>اختبر فهمك</b><small>افتح السؤال لعرض الإجابة والتفسير</small></div></div>'+
+ '<div class="review-list">'+x.q.map((q,i)=>'<details class="review-question"><summary><span>'+(i+1)+'</span>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join('')+'</div>'+
+ '<div class="chapter-pagination"><button '+(n===1?'disabled':'')+' data-chprev="'+(n-1)+'">الفصل السابق</button><span>الفصل '+x.n+' من 11</span><button '+(n===11?'disabled':'')+' data-chnext="'+(n+1)+'">الفصل التالي ←</button></div>';
+ const prev=detail.querySelector('[data-chprev]'),next=detail.querySelector('[data-chnext]');
+ if(prev)prev.onclick=()=>renderDetail(n-1);if(next)next.onclick=()=>renderDetail(n+1);
+}
 search.addEventListener('input',()=>renderCards(search.value));renderCards();renderDetail(1);
 </script>
 <script>
