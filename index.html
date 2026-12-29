@@ -203,12 +203,12 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
   }
  }
  panels.forEach(panel=>panel.hidden=true);
- document.querySelectorAll('a[href="#courseArea"],a[href="#packetLabs"],a[href="#iosLab"],a[href="#interactiveLab"],a[href="#lab"]').forEach(link=>{
-  link.addEventListener('click',event=>{
-   event.preventDefault();
-   const requested=link.getAttribute('href').slice(1);
-   showPanel(requested==='lab'?'interactiveLab':requested);
-  });
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href="#courseArea"],a[href="#packetLabs"],a[href="#iosLab"],a[href="#interactiveLab"],a[href="#lab"]');
+  if(!link)return;
+  event.preventDefault();
+  const requested=link.getAttribute('href').slice(1);
+  showPanel(requested==='lab'?'interactiveLab':requested);
  });
  if(location.hash&&managed.includes(location.hash.slice(1)))showPanel(location.hash.slice(1));
 })();</script>
