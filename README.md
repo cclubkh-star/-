@@ -47,3 +47,14 @@
 15. استكشاف أخطاء البوابة الافتراضية.
 
 كل تجربة تتضمن هدفاً تعليمياً، مثالاً محلولاً، خطوات تنفيذ، وأسئلة تصحيح فوري مع تفسير الإجابة. التمارين تفاعلية داخل الموقع، أما التطبيق العملي الكامل للأجهزة والكابلات وأوامر IOS فيتم تنفيذه داخل Cisco Packet Tracer.
+
+
+## محاكي Cisco IOS التفاعلي
+أضيف مختبر أوامر داخل المتصفح للتدريب على أوضاع IOS وتسلسل الإعداد الأساسي:
+- أوضاع User EXEC وPrivileged EXEC وGlobal Configuration وInterface Configuration.
+- أوامر enable وconfigure terminal وhostname وinterface وip address وno shutdown وshutdown وexit وend.
+- أوامر التحقق show ip interface brief وshow running-config.
+- حفظ الإعداد بمحاكاة copy running-config startup-config.
+- أوامر ping بنتائج تعليمية محاكاة.
+- سيناريوهات إعداد محول S1 وموجه R1 وتفعيل واجهة LAN، مع تلميحات وقائمة تحقق.
+ملاحظة: هذا محاكي تعليمي محدود للأوامر المحددة، وليس Cisco IOS أو Packet Tracer كاملاً، ولا يرسل حركة مرور حقيقية.
