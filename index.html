@@ -166,6 +166,19 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 .chapter-visual-2 .v-code text:nth-child(3){x:70}
 .chapter-visual-2 .v-code text:nth-child(4){x:70}
 
+
+.packet-rows{display:grid;gap:7px;margin-top:10px}
+.packet-row{display:grid;grid-template-columns:48px 72px minmax(110px,1fr) minmax(110px,1fr) 70px;gap:8px;align-items:center;text-align:left;direction:ltr;width:100%;padding:10px 12px;background:#f8fbfd;color:#24465b;border:1px solid #dce8ef;border-radius:9px;box-shadow:none;font:12px Consolas,monospace}
+.packet-row:hover,.packet-row.selected{background:#e7f5f7;border-color:#48aeb3}
+.packet-row .proto{font-weight:900;color:#087f91}
+.packet-row .info{direction:ltr;overflow-wrap:anywhere}
+.packet-row .length{text-align:right;color:#647b8b}
+.packet-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:10px}
+.packet-detail-grid section{background:#fff;border:1px solid #dce8ef;border-radius:9px;padding:10px}
+.packet-detail-grid h4{margin:0 0 5px;color:#087f91}
+.packet-detail-grid p{margin:2px 0;font:12px/1.8 Consolas,monospace;direction:ltr;text-align:left;overflow-wrap:anywhere}
+@media(max-width:650px){.packet-row{grid-template-columns:32px 55px minmax(90px,1fr);font-size:11px}.packet-row .dest,.packet-row .length{display:none}}
+
 </style></head>
 <body>
 <header><h1>مبادئ شبكات الحاسب</h1><p>بيئة تعليمية تفاعلية — تعلّم المفاهيم، وطبّق مهارات الشبكات، واختبر فهمك في مكان واحد.</p></header>
@@ -217,6 +230,19 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 <button class="active" data-tab="osi">نموذج TCP/IP (4 طبقات)</button><button data-tab="transport">TCP وUDP</button><button data-tab="subnet">حاسبة IPv4</button><button data-tab="lan">بناء شبكة LAN</button>
 </nav>
 <div id="lab"></div>
+<div class="result" id="packetAnalyzer" style="margin-top:20px">
+ <h3>محاكي تحليل الحزم — Wireshark تعليمي</h3>
+ <p class="muted">استكشف عينة حركة شبكة افتراضية. اختر بروتوكولاً لتصفية الحزم، ثم اضغط على أي حزمة لقراءة ترويساتها وحقولها.</p>
+ <div class="grid">
+  <div class="field"><label for="packetFilter">مرشح البروتوكول</label><select id="packetFilter"><option value="ALL">كل البروتوكولات</option><option value="DNS">DNS</option><option value="TCP">TCP</option><option value="UDP">UDP</option><option value="HTTP">HTTP</option><option value="ICMP">ICMP</option></select></div>
+  <div class="field"><label for="packetSearch">بحث في الحزم</label><input id="packetSearch" placeholder="ابحث عن عنوان IP أو منفذ أو وصف..." autocomplete="off"></div>
+ </div>
+ <div class="row" style="justify-content:space-between;align-items:center"><strong>التقاط افتراضي: Office-LAN</strong><span id="packetCount" class="muted">10 حزم</span></div>
+ <div id="packetRows" class="packet-rows" aria-live="polite"></div>
+ <div id="packetDetails" class="step" aria-live="polite">اختر حزمة من القائمة لعرض تفاصيلها.</div>
+ <div class="row"><button type="button" id="packetReset">إعادة عرض الالتقاط</button><button type="button" id="packetExplain">كيف أقرأ الحزمة؟</button></div>
+ <div id="packetGuide" class="step" hidden>ابدأ بطبقة Ethernet لمعرفة عنواني MAC، ثم IPv4 لمعرفة عنواني IP، ثم TCP أو UDP لمعرفة منافذ التطبيقات. إذا كانت الحزمة DNS فافحص اسم النطاق ونوع الاستعلام. هذه بيانات تعليمية مولدة وليست التقاطاً حقيقياً من جهازك.</div>
+</div>
 </section>
 
 
@@ -595,6 +621,42 @@ reset();
   else{$("faultCase").textContent="انتهيت من جميع الحالات التدريبية."; $("faultFeedback").textContent="النتيجة النهائية: "+score+" من 18 ("+Math.round(score/18*100)+"%). يمكنك إعادة التدريب لتحسين مهارات التشخيص."; $("faultFeedback").className="step success";$("faultCheck").disabled=true;$("faultNext").disabled=true;}
  });
  $("faultRestart").addEventListener("click",()=>{index=0;score=0;$("faultScore").textContent="0 / 18";render();});
+ render();
+})();
+</script>
+
+<script>
+(()=>{
+ const packets=[
+ {n:1,time:"0.000",src:"192.168.1.10",dst:"192.168.1.1",proto:"ARP",length:60,summary:"Who has 192.168.1.1? Tell 192.168.1.10",eth:"00:1A:2B:3C:4D:10 → 00:00:00:00:00:00",ip:"لا يوجد — ARP يعمل ضمن الشبكة المحلية",transport:"لا يوجد",app:"طلب معرفة عنوان MAC للبوابة الافتراضية."},
+ {n:2,time:"0.012",src:"192.168.1.10",dst:"8.8.8.8",proto:"DNS",length:74,summary:"Standard query A example.com",eth:"00:1A:2B:3C:4D:10 → 00:AA:BB:CC:DD:01",ip:"192.168.1.10 → 8.8.8.8 · IPv4",transport:"UDP · المصدر 53000 · الوجهة 53",app:"DNS Query: example.com · Type A · طلب عنوان IPv4."},
+ {n:3,time:"0.026",src:"8.8.8.8",dst:"192.168.1.10",proto:"DNS",length:90,summary:"Standard query response A 93.184.216.34",eth:"00:AA:BB:CC:DD:01 → 00:1A:2B:3C:4D:10",ip:"8.8.8.8 → 192.168.1.10 · IPv4",transport:"UDP · المصدر 53 · الوجهة 53000",app:"DNS Response: example.com → 93.184.216.34."},
+ {n:4,time:"0.041",src:"192.168.1.10",dst:"93.184.216.34",proto:"TCP",length:74,summary:"53001 → 80 [SYN]",eth:"00:1A:2B:3C:4D:10 → 00:AA:BB:CC:DD:02",ip:"192.168.1.10 → 93.184.216.34 · IPv4",transport:"TCP · المصدر 53001 · الوجهة 80 · SYN=1",app:"بدء اتصال TCP مع خادم ويب عبر المنفذ 80."},
+ {n:5,time:"0.055",src:"93.184.216.34",dst:"192.168.1.10",proto:"TCP",length:74,summary:"80 → 53001 [SYN, ACK]",eth:"00:AA:BB:CC:DD:02 → 00:1A:2B:3C:4D:10",ip:"93.184.216.34 → 192.168.1.10 · IPv4",transport:"TCP · المصدر 80 · الوجهة 53001 · SYN=1 ACK=1",app:"الخادم يرد بالموافقة على بدء الاتصال."},
+ {n:6,time:"0.061",src:"192.168.1.10",dst:"93.184.216.34",proto:"TCP",length:66,summary:"53001 → 80 [ACK]",eth:"00:1A:2B:3C:4D:10 → 00:AA:BB:CC:DD:02",ip:"192.168.1.10 → 93.184.216.34 · IPv4",transport:"TCP · ACK=1",app:"إكمال المصافحة الثلاثية TCP."},
+ {n:7,time:"0.080",src:"192.168.1.10",dst:"93.184.216.34",proto:"HTTP",length:420,summary:"GET /index.html HTTP/1.1",eth:"00:1A:2B:3C:4D:10 → 00:AA:BB:CC:DD:02",ip:"192.168.1.10 → 93.184.216.34 · IPv4",transport:"TCP · المصدر 53001 · الوجهة 80",app:"HTTP Request: GET /index.html · Host: example.com."},
+ {n:8,time:"0.112",src:"93.184.216.34",dst:"192.168.1.10",proto:"HTTP",length:980,summary:"HTTP/1.1 200 OK",eth:"00:AA:BB:CC:DD:02 → 00:1A:2B:3C:4D:10",ip:"93.184.216.34 → 192.168.1.10 · IPv4",transport:"TCP · المصدر 80 · الوجهة 53001",app:"HTTP Response: 200 OK · نجح طلب الصفحة."},
+ {n:9,time:"0.180",src:"192.168.1.10",dst:"192.168.1.1",proto:"ICMP",length:98,summary:"Echo (ping) request",eth:"00:1A:2B:3C:4D:10 → 00:11:22:33:44:01",ip:"192.168.1.10 → 192.168.1.1 · IPv4",transport:"لا يستخدم TCP أو UDP · ICMP",app:"ICMP Echo Request: اختبار إمكانية الوصول إلى البوابة."},
+ {n:10,time:"0.194",src:"192.168.1.1",dst:"192.168.1.10",proto:"ICMP",length:98,summary:"Echo (ping) reply",eth:"00:11:22:33:44:01 → 00:1A:2B:3C:4D:10",ip:"192.168.1.1 → 192.168.1.10 · IPv4",transport:"لا يستخدم TCP أو UDP · ICMP",app:"ICMP Echo Reply: استجابة البوابة لطلب الاختبار."}
+ ];
+ const $=id=>document.getElementById(id);
+ function detail(p){
+  $("packetDetails").innerHTML='<strong>تفاصيل الحزمة رقم '+p.n+'</strong><div class="packet-detail-grid"><section><h4>Frame / Ethernet</h4><p>'+p.eth+'</p><p>Frame length: '+p.length+' bytes</p></section><section><h4>Internet Protocol</h4><p>'+p.ip+'</p></section><section><h4>Transport</h4><p>'+p.transport+'</p></section><section><h4>Application / Payload</h4><p>'+p.app+'</p></section></div><p class="muted">ماذا تلاحظ؟ '+p.summary+'</p>';
+  document.querySelectorAll(".packet-row").forEach(b=>b.classList.toggle("selected",Number(b.dataset.n)===p.n));
+ }
+ function render(){
+  const filter=$("packetFilter").value,term=$("packetSearch").value.trim().toLowerCase();
+  const shown=packets.filter(p=>(filter==="ALL"||p.proto===filter)&&[p.src,p.dst,p.summary,p.proto,String(p.n)].join(" ").toLowerCase().includes(term));
+  $("packetCount").textContent=shown.length+" من "+packets.length+" حزم";
+  $("packetRows").innerHTML=shown.length?shown.map(p=>'<button type="button" class="packet-row" data-n="'+p.n+'"><span>'+p.time+'</span><span class="proto">'+p.proto+'</span><span class="info">'+p.src+'</span><span class="info dest">'+p.dst+'</span><span class="length">'+p.length+' B</span></button>').join(""):'<div class="step">لا توجد حزم تطابق المرشح.</div>';
+  $("packetRows").querySelectorAll("[data-n]").forEach(b=>b.addEventListener("click",()=>detail(packets.find(p=>p.n===Number(b.dataset.n)))));
+  if(shown.length)detail(shown[0]);
+  else $("packetDetails").textContent="لا توجد حزمة لعرض تفاصيلها.";
+ }
+ $("packetFilter").addEventListener("change",render);
+ $("packetSearch").addEventListener("input",render);
+ $("packetReset").addEventListener("click",()=>{$("packetFilter").value="ALL";$("packetSearch").value="";$("packetGuide").hidden=true;render();});
+ $("packetExplain").addEventListener("click",()=>{$("packetGuide").hidden=!$("packetGuide").hidden;});
  render();
 })();
 </script>
