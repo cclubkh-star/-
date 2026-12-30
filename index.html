@@ -123,6 +123,7 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 .osi-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}.osi-controls span{font-size:10px;color:#82939d;text-align:center}.osi-controls button{font-size:11px;padding:8px 12px}.osi-controls button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}.osi-footnote{font-size:10px;color:#7c8d98;margin:12px 0 0}
 @media(max-width:520px){.osi-head h3{font-size:17px}.osi-progress{flex-basis:60px;height:60px}.osi-controls{flex-wrap:wrap}.osi-controls span{order:3;width:100%}.osi-layer{padding:9px}.osi-state{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.osi-layer{transition:none}}
+ .chapter-fallback{min-height:104px;text-align:right!important;background:linear-gradient(135deg,#f5fbfc,#e9f6f4)!important;color:#173b50!important;border:1px solid #d7e6e8!important;border-right:4px solid #0d9b9b!important;border-radius:14px!important;font-weight:700;line-height:1.9}.chapter-fallback small{color:#64808e;font-weight:500}.chapter-fallback:focus,.chapter-fallback:hover{outline:2px solid #0d9b9b;transform:translateY(-2px)}
 </style></head>
 <body>
 <header><h1>مبادئ شبكات الحاسب</h1><p>بيئة تعليمية تفاعلية — تعلّم المفاهيم، وطبّق مهارات الشبكات، واختبر فهمك في مكان واحد.</p></header>
@@ -152,7 +153,19 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 <h2>محتوى الفصول والدروس</h2>
 <p class="muted">اختر فصلاً لعرض أهدافه وموضوعاته ونشاطه وأسئلة المراجعة. يمكنك البحث في عناوين الفصول ومفاهيمها.</p>
 <div class="field"><label for="chapterSearch">البحث في المقرر</label><input id="chapterSearch" placeholder="ابحث عن IP أو Ethernet أو البروتوكولات..."></div>
-<div class="grid" id="chapterCards" style="margin-top:12px"></div>
+<div class="grid" id="chapterCards" style="margin-top:12px">
+<button type="button" class="chapter-fallback" data-ch="1">الفصل 1<br>استكشاف الشبكة<br><small>Exploring the Network</small></button>
+<button type="button" class="chapter-fallback" data-ch="2">الفصل 2<br>تكوين نظام تشغيل شبكة<br><small>Configure a Network Operating System</small></button>
+<button type="button" class="chapter-fallback" data-ch="3">الفصل 3<br>بروتوكولات واتصالات الشبكة<br><small>Network Protocols and Communications</small></button>
+<button type="button" class="chapter-fallback" data-ch="4">الفصل 4<br>الوصول للشبكة<br><small>Network Access</small></button>
+<button type="button" class="chapter-fallback" data-ch="5">الفصل 5<br>Ethernet</button>
+<button type="button" class="chapter-fallback" data-ch="6">الفصل 6<br>طبقة الشبكة<br><small>Network Layer</small></button>
+<button type="button" class="chapter-fallback" data-ch="7">الفصل 7<br>طبقة النقل<br><small>Transport Layer</small></button>
+<button type="button" class="chapter-fallback" data-ch="8">الفصل 8<br>عنونة IP<br><small>IP Addressing</small></button>
+<button type="button" class="chapter-fallback" data-ch="9">الفصل 9<br>تقسيم شبكات IP إلى شبكات فرعية<br><small>Subnetting IP Networks</small></button>
+<button type="button" class="chapter-fallback" data-ch="10">الفصل 10<br>طبقة التطبيق<br><small>Application Layer</small></button>
+<button type="button" class="chapter-fallback" data-ch="11">الفصل 11<br>بناء شبكة صغيرة<br><small>Build a Small Network</small></button>
+</div>
 <div id="chapterDetail" class="result" aria-live="polite">اختر فصلاً لعرض محتواه التعليمي.</div>
 </section>
 
@@ -390,4 +403,29 @@ hintBox.textContent=hints[state.scenario];
 reset();
 })();
 </script>
-\n</body></html>
+\n<script>
+(function(){
+ const titles={1:"استكشاف الشبكة",2:"تكوين نظام تشغيل شبكة",3:"بروتوكولات واتصالات الشبكة",4:"الوصول للشبكة",5:"Ethernet",6:"طبقة الشبكة",7:"طبقة النقل",8:"عنونة IP",9:"تقسيم شبكات IP إلى شبكات فرعية",10:"طبقة التطبيق",11:"بناء شبكة صغيرة"};
+ function bindChapterFallback(){
+  const cards=document.getElementById("chapterCards");
+  const detail=document.getElementById("chapterDetail");
+  const search=document.getElementById("chapterSearch");
+  if(!cards||!detail)return;
+  if(!cards.querySelector("[data-ch]")){
+   cards.innerHTML=Object.keys(titles).map(n=>'<button type="button" class="chapter-fallback" data-ch="'+n+'">الفصل '+n+'<br>'+titles[n]+'</button>').join("");
+  }
+  cards.addEventListener("click",function(e){
+   const b=e.target.closest("[data-ch]");if(!b)return;
+   const n=Number(b.dataset.ch);
+   try{if(typeof renderDetail==="function"){renderDetail(n);return;}}catch(err){}
+   detail.innerHTML="<h3>الفصل "+n+": "+titles[n]+"</h3><p>تم تحميل بطاقة الفصل. إذا لم يظهر الشرح التفصيلي، أعد فتح الصفحة بعد اكتمال النشر.</p>";
+  });
+  if(search)search.addEventListener("input",function(){
+   const term=this.value.trim().toLowerCase();
+   cards.querySelectorAll("[data-ch]").forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(term));
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindChapterFallback);else bindChapterFallback();
+})();
+</script>
+</body></html>
