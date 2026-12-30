@@ -103,6 +103,37 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 .review-list{display:grid;gap:8px}.review-question{border:1px solid #e0eaf0;border-radius:11px;background:#fff;overflow:hidden}.review-question summary{display:flex;align-items:center;gap:10px;list-style:none;padding:12px 14px;cursor:pointer;color:#315368;font-size:13px;font-weight:700}.review-question summary::-webkit-details-marker{display:none}.review-question summary span{width:24px;height:24px;display:grid;place-items:center;background:#edf6f8;color:#087e91;border-radius:7px;font-size:11px}.review-question[open]{border-color:#a9d5d7}.review-question p{margin:0;padding:0 48px 14px;color:#557083;font-size:13px}
 .chapter-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid #e7eef2}.chapter-pagination span{font-size:11px;color:#81919d}.chapter-pagination button{font-size:12px;padding:8px 13px}.chapter-pagination button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
 @media(max-width:600px){.chapter-heading{align-items:flex-start}.chapter-number{font-size:42px}.radial-map{padding:13px}.radial-branches{grid-template-columns:1fr}.chapter-pagination{flex-wrap:wrap}.chapter-pagination span{order:3;width:100%;text-align:center}.review-question p{padding-right:48px}}
+/* Readability refinement for chapter diagrams */
+.lesson-visual{grid-template-columns:minmax(210px,.9fr) minmax(300px,1.1fr);gap:18px;padding:18px 20px;min-height:230px}
+.lesson-visual .visual-copy{gap:9px}
+.lesson-visual .visual-copy span{font-size:10px;letter-spacing:1.1px;font-weight:900}
+.lesson-visual .visual-copy b{font-size:clamp(17px,1.5vw,21px);line-height:1.55;color:#102f45}
+.lesson-visual .visual-copy small{font-size:13px;line-height:1.9;color:#38586a;font-weight:600}
+.lesson-visual svg{width:100%;height:auto;max-height:none;min-height:210px;overflow:visible;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+.chapter-visual svg text{font-family:Tahoma,Arial,sans-serif;paint-order:stroke;stroke-linejoin:round}
+.chapter-visual .v-label{font-size:14px;font-weight:900;stroke:#123b54;stroke-width:.35px}
+.chapter-visual .v-device text,.chapter-visual .v-service text{font-size:13px;font-weight:900;fill:#103d55;stroke:#fff;stroke-width:.25px}
+.chapter-visual .v-layer text{font-size:12px;font-weight:900;fill:#fff;stroke:#123b54;stroke-width:.3px}
+.chapter-visual .v-note{font-size:12px;font-weight:900;fill:#103e56}
+.chapter-visual .v-subnet text,.chapter-visual .v-sub-box text{font-size:12px;font-weight:900}
+.chapter-visual .v-compare text{font-size:17px;font-weight:900}
+.chapter-visual .v-code text{font-size:15px;font-weight:700}
+.chapter-visual .v-medium text{font-size:13px;font-weight:900}
+.chapter-visual .net-line{stroke:#168b9a;stroke-width:3;opacity:1;stroke-dasharray:7 5}
+.chapter-visual .moving-packet{r:7;stroke-width:2.5}
+.chapter-visual .v-terminal{stroke-width:3}
+.chapter-visual .v-layer rect,.chapter-visual .v-device rect,.chapter-visual .v-service rect,.chapter-visual .v-sub-box rect{stroke-width:2.5}
+@media(max-width:720px){
+ .lesson-visual{grid-template-columns:1fr;gap:8px;padding:14px;min-height:0}
+ .lesson-visual .visual-copy{order:0}
+ .lesson-visual svg{order:1;min-height:175px;max-height:220px}
+ .lesson-visual .visual-copy b{font-size:17px}
+ .lesson-visual .visual-copy small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .chapter-visual *, .chapter-visual *::before,.chapter-visual *::after{animation:none!important;transition:none!important}
+}
+
 /* Animated editorial lesson illustrations */
 .lesson-visual{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(260px,1.2fr);align-items:center;gap:12px;margin:14px 0 18px;padding:14px 18px;border:1px solid #dcecef;border-radius:17px;background:linear-gradient(115deg,#f0f8fa,#eaf7f5 70%,#f7fbfc);overflow:hidden;min-height:185px}
 .visual-copy{display:flex;flex-direction:column;gap:6px}.visual-copy span{font-size:9px;letter-spacing:1.4px;color:#078c91;font-weight:800}.visual-copy b{font-size:16px;color:#173f55}.visual-copy small{font-size:11px;line-height:1.8;color:#67808e}
