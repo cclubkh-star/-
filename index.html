@@ -193,7 +193,7 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 .guided-table code{background:#eaf5f7;border:1px solid #d7e8eb;border-radius:8px;padding:8px;direction:ltr;text-align:left;overflow-wrap:anywhere}
 @media(max-width:650px){.guided-table{grid-template-columns:1fr}.guided-diagram{font-size:12px;overflow-wrap:anywhere}}
 
-</style></head>
+.practice-progress{height:8px;background:rgba(100,120,145,.2);border-radius:20px;overflow:hidden;margin:18px 0 6px}.practice-progress div{height:100%;width:0;background:var(--accent,#168caa);transition:width .2s}.practice-meta,.practice-actions{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:10px 0}.practice-card{padding:18px;border:1px solid var(--line,#ccd5e2);border-radius:15px}.practice-card input,.practice-card select{display:block;width:min(100%,600px);padding:11px;margin:8px 0 12px;direction:ltr;text-align:left;font-family:monospace}.practice-hint{padding:10px;border-radius:9px;background:rgba(30,130,160,.09)}.practice-card button:disabled{opacity:.45}.practice-note{font-size:.9rem;opacity:.8}</style></head>
 <body>
 <header><h1>مبادئ شبكات الحاسب</h1><p>بيئة تعليمية تفاعلية — تعلّم المفاهيم، وطبّق مهارات الشبكات، واختبر فهمك في مكان واحد.</p></header>
 <nav class="site-nav" aria-label="التنقل الرئيسي"><a href="#courseArea">الفصول والدروس</a><a href="#packetLabs">تمارين Packet Tracer</a><a href="#iosLab">مختبر Cisco IOS</a><a href="#interactiveLab">المختبر التفاعلي</a></nav>
@@ -284,6 +284,7 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 <h2>مختبر تمارين Packet Tracer التفاعلية</h2>
 <p class="muted">تدرب على سيناريوهات مستوحاة من ملفات الأنشطة المرفقة. اقرأ المثال المحلول، ثم نفّذ المطلوب داخل المختبر واحصل على تقييم فوري.</p>
 
+<section class="result" id="guidedPractice" style="margin:22px 0;padding:22px"><div class="section-kicker">تدريب تطبيقي تفاعلي</div><h2>نفّذ المثال خطوة بخطوة</h2><p>اختر سيناريو، ونفّذ الخطوات في Packet Tracer. اكتب أوامر CLI للتحقق منها، أو أكّد تنفيذ الخطوات العملية. هذا مدرب تعليمي لا يتصل ببرنامج Packet Tracer ولا يتحكم بجهاز حقيقي.</p><label for="practiceScenario">اختر المثال</label> <select id="practiceScenario"><option value="lan">1. إنشاء شبكة محلية LAN</option><option value="switch">2. إعداد المبدّل Switch</option><option value="router">3. ربط شبكتين بالموجّه</option><option value="ssh">4. تفعيل SSH</option><option value="trouble">5. تشخيص خطأ البوابة</option></select><div class="practice-progress"><div id="practiceProgressBar"></div></div><div class="practice-meta"><span id="practiceStepCount"></span><span id="practicePercent"></span></div><div class="practice-card"><h3 id="practiceTitle"></h3><p id="practiceInstruction"></p><p class="practice-hint" id="practiceHint"></p><div id="practiceCommandArea"><label for="practiceCommand">اكتب الأمر المطلوب</label><input id="practiceCommand" type="text" placeholder="Cisco IOS command" autocomplete="off"><button type="button" class="btn" id="practiceCheck">تحقق من الأمر</button></div><div id="practiceActionArea" hidden><button type="button" class="btn" id="practiceDone">نفذت الخطوة في Packet Tracer</button></div><p id="practiceFeedback" aria-live="polite"></p><div class="practice-actions"><button type="button" class="btn secondary" id="practiceBack">السابق</button><button type="button" class="btn" id="practiceNext" disabled>الخطوة التالية</button><button type="button" class="btn secondary" id="practiceReset">إعادة المثال</button></div></div><p class="practice-note">أسماء المنافذ تختلف حسب طراز الجهاز. إذا طُلب منك حجم مفتاح RSA أثناء الإعداد، أدخل القيمة المناسبة لتمرينك.</p></section>
 <div class="result" id="guidedNetworkExamples" style="margin:18px 0">
  <h3>أمثلة تدريبية محلولة: من تشغيل الأجهزة إلى بناء الشبكة</h3>
  <p class="muted">اتبع الأمثلة بالترتيب داخل Cisco Packet Tracer. ابدأ بوضع الأجهزة والتوصيلات، ثم اضبط الحاسب والمحول والموجه، وبعدها اختبر الاتصال. أسماء المنافذ قد تختلف حسب طراز الجهاز؛ استخدم المنفذ المتاح المطابق في المخطط.</p>
@@ -782,4 +783,67 @@ reset();
  render();
 })();
 </script>
-</body></html>
+<script>
+(function(){
+const data={
+lan:{name:"إنشاء شبكة محلية LAN",steps:[
+["action","أضف الأجهزة","أضف جهازَي PC ومبدّلاً Switch إلى مساحة العمل.","من End Devices أضف الحاسبين، ثم أضف المبدّل."],
+["action","وصّل الأجهزة","استخدم Copper Straight-Through لتوصيل كل حاسب بالمبدّل.","اختر منفذ FastEthernet في كل جهاز ومنفذاً متاحاً في المبدّل."],
+["action","اضبط الحاسب الأول","عيّن للحاسب الأول IP: 192.168.1.10 والقناع 255.255.255.0.","Desktop ثم IP Configuration."],
+["action","اضبط الحاسب الثاني","عيّن للحاسب الثاني IP: 192.168.1.11 والقناع 255.255.255.0.","تأكد من عدم تكرار عناوين IP."],
+["cmd","اختبر الاتصال","في Command Prompt على PC الأول اختبر الوصول إلى الثاني.","ping 192.168.1.11","نفّذ الأمر من الحاسب وليس CLI المبدّل."]
+]},
+switch:{name:"إعداد المبدّل Switch",steps:[
+["cmd","وضع الامتياز","انتقل إلى وضع EXEC ذي الامتيازات.","enable"],
+["cmd","وضع الإعداد","افتح وضع الإعداد العام.","configure terminal"],
+["cmd","اسم المبدّل","غيّر اسم المبدّل إلى SW1.","hostname SW1"],
+["cmd","واجهة الإدارة","اختر واجهة VLAN 1.","interface vlan 1"],
+["cmd","عنوان الإدارة","عيّن عنوان الإدارة والقناع.","ip address 192.168.1.2 255.255.255.0"],
+["cmd","تشغيل الواجهة","فعّل واجهة VLAN 1.","no shutdown"],
+["cmd","الخروج","ارجع إلى وضع الامتياز.","end"],
+["cmd","حفظ الإعدادات","احفظ الإعدادات في ملف بدء التشغيل.","copy running-config startup-config","اضغط Enter لقبول اسم الملف الافتراضي إذا طُلب."]
+]},
+router:{name:"ربط شبكتين بالموجّه",steps:[
+["cmd","وضع الامتياز","ابدأ إعداد الموجّه.","enable"],
+["cmd","وضع الإعداد","انتقل إلى الإعداد العام.","configure terminal"],
+["cmd","الواجهة الأولى","اختر واجهة الشبكة الأولى.","interface gigabitEthernet 0/0","قد يختلف اسم الواجهة حسب طراز الموجّه."],
+["cmd","عنوان الواجهة الأولى","اضبط عنوان الشبكة الأولى.","ip address 192.168.10.1 255.255.255.0"],
+["cmd","تشغيل الواجهة الأولى","فعّل الواجهة.","no shutdown"],
+["cmd","الواجهة الثانية","اختر واجهة الشبكة الثانية.","interface gigabitEthernet 0/1","استخدم اسم المنفذ الفعلي في جهازك."],
+["cmd","عنوان الواجهة الثانية","اضبط عنوان الشبكة الثانية.","ip address 192.168.20.1 255.255.255.0"],
+["cmd","تشغيل الواجهة الثانية","فعّل الواجهة.","no shutdown"],
+["cmd","التحقق من الواجهات","اخرج إلى وضع الامتياز.","end"],
+["cmd","عرض حالة الواجهات","تحقق من العناوين والحالة.","show ip interface brief","ابحث عن الحالة up/up."]
+]},
+ssh:{name:"تفعيل SSH",steps:[
+["cmd","وضع الامتياز","ابدأ إعداد الموجّه.","enable"],
+["cmd","وضع الإعداد","انتقل إلى وضع الإعداد.","configure terminal"],
+["cmd","اسم الجهاز","عيّن اسم الجهاز R1.","hostname R1"],
+["cmd","اسم النطاق","عيّن اسم نطاق تجريبياً.","ip domain-name lab.local"],
+["cmd","مستخدم محلي","أنشئ مستخدماً محلياً.","username admin secret NetLab123","هذه كلمة مرور تعليمية؛ استخدم كلمة قوية في بيئة حقيقية."],
+["cmd","مفاتيح RSA","ابدأ إنشاء مفاتيح RSA.","crypto key generate rsa","إذا طُلب حجم المفتاح فأدخل القيمة المناسبة، مثل 1024 في المختبر."],
+["cmd","إصدار SSH","حدد الإصدار الثاني.","ip ssh version 2"],
+["cmd","خطوط VTY","ادخل إلى إعداد خطوط VTY.","line vty 0 4"],
+["cmd","مصادقة محلية","استخدم حسابات المستخدمين المحلية.","login local"],
+["cmd","السماح بـ SSH","اسمح باتصالات SSH فقط.","transport input ssh"]
+]},
+trouble:{name:"تشخيص خطأ البوابة",steps:[
+["action","افحص إعدادات الحاسب","لاحظ أن Default Gateway مضبوط خطأً على 192.168.1.254.","افتح Desktop ثم IP Configuration. البوابة الصحيحة في المثال 192.168.1.1."],
+["cmd","عرض إعدادات IP","اعرض إعدادات الشبكة من Command Prompt.","ipconfig /all"],
+["cmd","اختبار البوابة","اختبر الوصول إلى البوابة الصحيحة.","ping 192.168.1.1","إذا فشل الاختبار افحص الكابل وحالة منفذ الموجّه."],
+["action","تصحيح البوابة","عدّل Default Gateway إلى 192.168.1.1.","لا تغيّر عنوان IP للحاسب إذا كان صحيحاً."],
+["cmd","إعادة الاختبار","اختبر الوصول بعد التصحيح.","ping 192.168.1.1"]
+]}};
+let selected="lan",index=0,completed={};
+const el=id=>document.getElementById(id);
+function render(){const steps=data[selected].steps,step=steps[index],done=completed[selected]||{};el("practiceTitle").textContent=step[1];el("practiceInstruction").textContent=step[2];el("practiceHint").textContent="تلميح: "+(step[4]||"نفّذ الخطوة بهدوء ثم تحقق من النتيجة.");el("practiceStepCount").textContent="الخطوة "+(index+1)+" من "+steps.length;let n=Object.keys(done).filter(k=>done[k]).length,p=Math.round(n/steps.length*100);el("practicePercent").textContent=p+"% مكتمل";el("practiceProgressBar").style.width=p+"%";el("practiceCommandArea").hidden=step[0]!=="cmd";el("practiceActionArea").hidden=step[0]!=="action";el("practiceCommand").value="";el("practiceFeedback").textContent=done[index]?"تم إكمال هذه الخطوة.":"";el("practiceNext").disabled=!done[index];el("practiceNext").textContent=index===steps.length-1?"إنهاء المثال":"الخطوة التالية";el("practiceBack").disabled=index===0}
+function finish(msg){(completed[selected]||(completed[selected]={}))[index]=true;el("practiceFeedback").textContent=msg;el("practiceNext").disabled=false;const n=data[selected].steps.length,p=Math.round(Object.keys(completed[selected]).filter(k=>completed[selected][k]).length/n*100);el("practicePercent").textContent=p+"% مكتمل";el("practiceProgressBar").style.width=p+"%"}
+el("practiceScenario").addEventListener("change",e=>{selected=e.target.value;index=0;render()});
+el("practiceCheck").addEventListener("click",()=>{const expected=data[selected].steps[index][3],clean=x=>x.trim().toLowerCase().split(" ").filter(Boolean).join(" ");if(clean(el("practiceCommand").value)===clean(expected))finish("صحيح! الأمر مطابق للمطلوب.");else el("practiceFeedback").textContent="الأمر غير مطابق. راجع المطلوب والتلميح وحاول مرة أخرى."});
+el("practiceCommand").addEventListener("keydown",e=>{if(e.key==="Enter")el("practiceCheck").click()});
+el("practiceDone").addEventListener("click",()=>finish("سُجّل تأكيدك. تأكد من تنفيذ الخطوة فعلياً في Packet Tracer."));
+el("practiceNext").addEventListener("click",()=>{if(index<data[selected].steps.length-1){index++;render()}else{el("practiceFeedback").textContent="أكملت المثال بنجاح. اختر مثالاً آخر أو أعد التدريب.";el("practiceNext").disabled=true}});
+el("practiceBack").addEventListener("click",()=>{if(index>0){index--;render()}});
+el("practiceReset").addEventListener("click",()=>{delete completed[selected];index=0;render()});render();
+})();
+</script></body></html>
