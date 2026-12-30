@@ -214,7 +214,7 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 })();</script>
 <script>
 const chapters=['استكشاف الشبكة','تكوين نظام تشغيل شبكة','بروتوكولات واتصالات الشبكة','الوصول للشبكة','Ethernet','طبقة الشبكة','طبقة النقل','عنونة IP','تقسيم شبكات IP إلى شبكات فرعية','طبقة التطبيق','بناء شبكة صغيرة'];
-document.getElementById('chapters').innerHTML=chapters.map((x,i)=>'<div class="step"><b>الفصل '+(i+1)+'</b><br>'+x+'</div>').join('');
+const legacyChapterList=document.getElementById('chapters');if(legacyChapterList){legacyChapterList.innerHTML=chapters.map((x,i)=>'<div class="step"><b>الفصل '+(i+1)+'</b><br>'+x+'</div>').join('');}
 const lab=document.getElementById('lab');let osi=0,mode='tcp',nodes=[],links=[],selected=null,connect=false;
 const layers=[['التطبيق','Application Data','تقدم خدمات الشبكة للتطبيقات مثل الويب والبريد ونقل الملفات.'],['النقل','TCP Segment / UDP Datagram','تحدد الاتصال بين التطبيقات باستخدام أرقام المنافذ، وتوفر TCP موثوقية وترتيباً بينما UDP أبسط وأقل آليات تحكماً.'],['الإنترنت','IP Packet','تضيف عناوين IP للمصدر والوجهة وتساعد على توجيه الحزم بين الشبكات.'],['الوصول إلى الشبكة','Frame / Bits','تتعامل مع نقل البيانات عبر الوسط المحلي، بما في ذلك الإطارات وعناوين MAC والإشارات أو البتات.']];
 let osiDirection='encap';
@@ -267,6 +267,7 @@ const courseData=[
 {n:11,t:'بناء شبكة صغيرة',en:'Build a Small Network',intro:'يتطلب بناء شبكة صغيرة تخطيط العناوين واختيار الأجهزة وتأمينها والتحقق من الاتصال واستكشاف الأعطال.',obj:['تخطيط شبكة صغيرة','إعداد المحول والموجه','اختبار الاتصال ومعالجة المشكلات'],topics:['خطة العنونة والطوبولوجيا','إعداد الأجهزة الأساسية','التوثيق والنسخ الاحتياطي','أوامر show وping وtraceroute'],activity:'صمم شبكة مكتب من أربعة حواسيب ومحول وموجه وخادم، ثم اكتب خطة العنونة.',q:[['ما أول خطوة عند استكشاف عطل اتصال؟','تحديد المشكلة وجمع المعلومات والتحقق من التوصيلات والعناوين.'],['لماذا نوثق الشبكة؟','لتسهيل الصيانة واستكشاف الأعطال وتسليم المعرفة.']]}
 ];
 const cards=document.getElementById('chapterCards'),detail=document.getElementById('chapterDetail'),search=document.getElementById('chapterSearch');
+if(cards&&detail&&search){
 function renderCards(filter=''){cards.innerHTML=courseData.filter(x=>(x.t+' '+x.en+' '+x.topics.join(' ')).toLowerCase().includes(filter.toLowerCase())).map(x=>'<button style="text-align:right;background:#f0f7fa;color:#234;border:1px solid #d8e3ea" data-ch="'+x.n+'"><b>الفصل '+x.n+'</b><br>'+x.t+'<br><small>'+x.en+'</small></button>').join('')||'<p>لا توجد نتائج مطابقة.</p>';cards.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>renderDetail(+b.dataset.ch))}
 function renderDetail(n){
  const x=courseData.find(y=>y.n===n);if(!x)return;
@@ -285,6 +286,7 @@ function renderDetail(n){
  if(prev)prev.onclick=()=>renderDetail(n-1);if(next)next.onclick=()=>renderDetail(n+1);
 }
 search.addEventListener('input',()=>renderCards(search.value));renderCards();renderDetail(1);
+}else{console.error('Course UI elements missing; chapter rendering skipped.');}
 </script>
 <script>
 const ptExercises=[
