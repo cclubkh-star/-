@@ -259,7 +259,22 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
  <div class="row"><button type="button" id="cableCheck">تحقق من الإجابة</button><button type="button" id="cableNext">سيناريو آخر</button></div>
  <div class="step" id="cableFeedback" aria-live="polite">ابدأ باختيار نوع الكابل المناسب.</div>
  <div class="row" style="justify-content:space-between"><strong>نتيجة التدريب</strong><strong id="cableScore">0 / 0</strong></div>
-</div>
+
+<div class="result" id="faultLab" style="margin-top:20px">
+ <h3>مختبر تشخيص أعطال الشبكة</h3>
+ <p class="muted">اقرأ الحالة، ثم اختر التشخيص وأمر التحقق والحل. لكل حالة ثلاث نقاط، ويمكنك مراجعة تفسير الإجابة بعد المحاولة.</p>
+ <div class="row" style="justify-content:space-between;align-items:center">
+  <strong id="faultProgress">الحالة 1 من 6</strong><strong id="faultScore">0 / 18</strong>
+ </div>
+ <div class="step" id="faultCase" aria-live="polite"></div>
+ <div class="grid">
+  <div class="field"><label for="faultCause">1. ما السبب الأرجح؟</label><select id="faultCause"><option value="">اختر التشخيص</option></select></div>
+  <div class="field"><label for="faultTest">2. ما أمر الفحص الأنسب؟</label><select id="faultTest"><option value="">اختر أمر الفحص</option></select></div>
+  <div class="field"><label for="faultFix">3. ما الإجراء التصحيحي؟</label><select id="faultFix"><option value="">اختر الحل</option></select></div>
+ </div>
+ <div class="row"><button type="button" id="faultCheck">تحقق من التشخيص</button><button type="button" id="faultNext" disabled>الحالة التالية</button><button type="button" id="faultRestart">إعادة التدريب</button></div>
+ <div class="step" id="faultFeedback" aria-live="polite">ابدأ بقراءة وصف المشكلة ثم أكمل الاختيارات الثلاثة.</div>
+</div></div>
 </section>
 <footer>مقرر مبادئ شبكات الحاسب — نسخة تطويرية. يرجى مراجعة المحتوى العلمي ومطابقته مع عروض المقرر قبل الاعتماد النهائي.</footer>
 <script>
@@ -525,6 +540,61 @@ reset();
   $("cableScore").textContent=correct+" / "+attempts;
  });
  $("cableNext").addEventListener("click",()=>{idx=(idx+1)%scenarios.length;render()});
+ render();
+})();
+</script>
+
+<script>
+(()=>{
+ const cases=[
+  {symptom:"جهاز PC1 يستطيع الاتصال بأجهزة الشبكة المحلية، لكنه لا يصل إلى الإنترنت. عنوان IP صحيح، لكن البوابة الافتراضية المدخلة هي 192.168.1.254 بينما عنوان منفذ الراوتر 192.168.1.1.",
+   cause:"البوابة الافتراضية غير صحيحة",test:"ipconfig /all",fix:"تعديل Default Gateway إلى 192.168.1.1",
+   explain:"يستخدم المضيف البوابة الافتراضية للوصول إلى الشبكات الأخرى. عنوان بوابة غير صحيح يمنع الخروج من الشبكة المحلية."},
+  {symptom:"واجهة GigabitEthernet0/1 في الراوتر تعرض حالة administratively down، والأجهزة المتصلة بها لا تستطيع الوصول إلى الشبكة.",
+   cause:"واجهة الراوتر مغلقة إدارياً",test:"show ip interface brief",fix:"الدخول إلى الواجهة وتنفيذ no shutdown",
+   explain:"واجهات الراوتر قد تكون مغلقة افتراضياً أو بأمر shutdown. بعد ضبط الواجهة يجب تفعيلها والتحقق من الحالة."},
+  {symptom:"حاسبان متصلان بالمحول نفسه، لكنهما في VLAN مختلفة ولا يوجد توجيه بين الشبكتين، لذلك لا يتبادلان البيانات.",
+   cause:"الحاسبان في شبكتين افتراضيتين مختلفتين",test:"show vlan brief",fix:"وضع المنفذين في VLAN واحدة أو إعداد التوجيه بين VLANs",
+   explain:"تعزل VLAN نطاقات البث منطقياً. يلزم أن يكون الطرفان في VLAN واحدة أو وجود جهاز طبقة ثالثة يوجه بينهما."},
+  {symptom:"الجهاز يحصل على عنوان IP والبوابة بشكل صحيح، ويمكنه تنفيذ ping إلى 8.8.8.8، لكنه لا يفتح المواقع عند كتابة أسماء النطاقات.",
+   cause:"مشكلة في إعداد DNS أو الوصول إلى خادم DNS",test:"nslookup example.com",fix:"تصحيح عنوان خادم DNS أو استعادة الوصول إليه",
+   explain:"نجاح الاتصال بعنوان IP مع فشل حل أسماء النطاقات يشير غالباً إلى مشكلة DNS وليس إلى انقطاع الاتصال العام."},
+  {symptom:"حاسب عنوانه 192.168.10.20/24 لا يستطيع الاتصال بخادم 192.168.20.10. جدول الراوتر لا يحتوي مساراً إلى شبكة الخادم.",
+   cause:"لا يوجد مسار إلى شبكة الوجهة",test:"show ip route",fix:"إضافة مسار مناسب أو تهيئة بروتوكول توجيه",
+   explain:"يحتاج الراوتر إلى مسار معروف نحو شبكة الوجهة. يمكن أن يكون المسار متصلاً أو ثابتاً أو متعلماً ديناميكياً."},
+  {symptom:"عدة أجهزة في قسم واحد لا تحصل على عنوان IP تلقائياً، بينما الأجهزة ذات العناوين الثابتة تعمل بشكل طبيعي.",
+   cause:"خدمة DHCP أو نطاق العناوين لا يعمل بصورة صحيحة",test:"ipconfig /all",fix:"فحص خادم DHCP ونطاق العناوين وDHCP relay عند الحاجة",
+   explain:"إذا تعذر الحصول على عنوان تلقائي بينما تعمل العناوين الثابتة، افحص خدمة DHCP ونطاقها وإمكانية وصول رسائلها إلى الخادم."}
+ ];
+ const causes=[...new Set(cases.map(x=>x.cause))],tests=[...new Set(cases.map(x=>x.test))],fixes=[...new Set(cases.map(x=>x.fix))];
+ let index=0,score=0,checked=false;
+ const $=id=>document.getElementById(id);
+ function fill(id,items){const e=$(id);e.innerHTML='<option value="">اختر</option>'+items.map(v=>'<option></option>').join('');[...e.options].slice(1).forEach((o,i)=>o.textContent=items[i]);}
+ function render(){
+  const x=cases[index];$("faultProgress").textContent="الحالة "+(index+1)+" من "+cases.length;
+  $("faultCase").textContent=x.symptom;
+  fill("faultCause",causes);fill("faultTest",tests);fill("faultFix",fixes);
+  $("faultFeedback").textContent="حدد السبب وأمر الفحص والإجراء التصحيحي.";
+  $("faultFeedback").className="step";$("faultCheck").disabled=false;
+  $("faultNext").disabled=true;checked=false;
+ }
+ $("faultCheck").addEventListener("click",()=>{
+  if(checked)return;
+  const x=cases[index],answers=[$("faultCause").value,$("faultTest").value,$("faultFix").value],correct=[x.cause,x.test,x.fix];
+  if(answers.some(v=>!v)){ $("faultFeedback").textContent="أكمل الاختيارات الثلاثة قبل التحقق.";return;}
+  const got=answers.filter((v,i)=>v===correct[i]).length;score+=got;checked=true;
+  $("faultScore").textContent=score+" / 18";
+  $("faultFeedback").className="step "+(got===3?"success":"warning");
+  $("faultFeedback").textContent="نتيجتك في هذه الحالة: "+got+" من 3. التشخيص: "+x.cause+". الفحص: "+x.test+". الحل: "+x.fix+". التفسير: "+x.explain;
+  $("faultCheck").disabled=true;$("faultNext").disabled=false;
+  $("faultNext").textContent=index===cases.length-1?"عرض النتيجة":"الحالة التالية";
+ });
+ $("faultNext").addEventListener("click",()=>{
+  if(!checked)return;
+  if(index<cases.length-1){index++;render();}
+  else{$("faultCase").textContent="انتهيت من جميع الحالات التدريبية."; $("faultFeedback").textContent="النتيجة النهائية: "+score+" من 18 ("+Math.round(score/18*100)+"%). يمكنك إعادة التدريب لتحسين مهارات التشخيص."; $("faultFeedback").className="step success";$("faultCheck").disabled=true;$("faultNext").disabled=true;}
+ });
+ $("faultRestart").addEventListener("click",()=>{index=0;score=0;$("faultScore").textContent="0 / 18";render();});
  render();
 })();
 </script>
