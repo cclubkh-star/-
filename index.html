@@ -179,6 +179,20 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 .packet-detail-grid p{margin:2px 0;font:12px/1.8 Consolas,monospace;direction:ltr;text-align:left;overflow-wrap:anywhere}
 @media(max-width:650px){.packet-row{grid-template-columns:32px 55px minmax(90px,1fr);font-size:11px}.packet-row .dest,.packet-row .length{display:none}}
 
+
+#guidedNetworkExamples{background:linear-gradient(145deg,#f8fcfd,#eef7f8);border:1px solid #cfe4e8}
+.guided-example{background:#fff;border:1px solid #d8e6ec;border-radius:13px;margin:12px 0;padding:0 15px}
+.guided-example summary{cursor:pointer;padding:14px 2px;color:#174966;font-weight:800}
+.guided-example[open] summary{border-bottom:1px solid #e3edf1}
+.guided-example p,.guided-example li{line-height:1.9}
+.guided-example pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#102b40;color:#d8fff4;padding:14px 16px;border-radius:11px;font:13px/1.85 Consolas,"Courier New",monospace;overflow-x:auto}
+.guided-diagram{direction:ltr;text-align:center;background:#102f47;color:#e7ffff;border-radius:12px;padding:18px;font-weight:900;letter-spacing:.3px}
+.guided-diagram span{color:#47d3c4;padding:0 7px}
+.guided-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.guided-table span{font-weight:800;color:#087e91;align-self:center}
+.guided-table code{background:#eaf5f7;border:1px solid #d7e8eb;border-radius:8px;padding:8px;direction:ltr;text-align:left;overflow-wrap:anywhere}
+@media(max-width:650px){.guided-table{grid-template-columns:1fr}.guided-diagram{font-size:12px;overflow-wrap:anywhere}}
+
 </style></head>
 <body>
 <header><h1>مبادئ شبكات الحاسب</h1><p>بيئة تعليمية تفاعلية — تعلّم المفاهيم، وطبّق مهارات الشبكات، واختبر فهمك في مكان واحد.</p></header>
@@ -269,6 +283,114 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 </section>\n<section class="panel" id="packetLabs" style="margin-top:16px" hidden>
 <h2>مختبر تمارين Packet Tracer التفاعلية</h2>
 <p class="muted">تدرب على سيناريوهات مستوحاة من ملفات الأنشطة المرفقة. اقرأ المثال المحلول، ثم نفّذ المطلوب داخل المختبر واحصل على تقييم فوري.</p>
+
+<div class="result" id="guidedNetworkExamples" style="margin:18px 0">
+ <h3>أمثلة تدريبية محلولة: من تشغيل الأجهزة إلى بناء الشبكة</h3>
+ <p class="muted">اتبع الأمثلة بالترتيب داخل Cisco Packet Tracer. ابدأ بوضع الأجهزة والتوصيلات، ثم اضبط الحاسب والمحول والموجه، وبعدها اختبر الاتصال. أسماء المنافذ قد تختلف حسب طراز الجهاز؛ استخدم المنفذ المتاح المطابق في المخطط.</p>
+ <div class="grid">
+  <div class="step"><b>قبل البدء</b><p>افتح Packet Tracer ثم من Network Devices أضف Switch وRouter، ومن End Devices أضف الحواسيب. اختر كابل Copper Straight-Through للتوصيل التقليدي بين PC وSwitch وبين Switch وRouter.</p></div>
+  <div class="step"><b>طريقة العمل</b><p>اضغط الجهاز ثم افتح تبويب Desktop للحاسب أو CLI للمحول والموجه. أدخل الأوامر بالتتابع، وانتظر استقرار الروابط، ثم اختبر باستخدام ping.</p></div>
+ </div>
+ <details open class="guided-example">
+  <summary>المثال 1 — بناء شبكة محلية LAN من حاسبين ومحول</summary>
+  <p><b>الهدف:</b> إنشاء شبكة واحدة وربط حاسبين عبر Switch دون استخدام موجه.</p>
+  <div class="guided-diagram">PC1 <span>—</span> Switch S1 <span>—</span> PC2</div>
+  <p><b>الخطوة 1: إضافة الأجهزة والتوصيل</b></p>
+  <ol><li>أضف حاسبين PC-PT وSwitch 2960.</li><li>صل PC1 بمنفذ Fa0/1 وPC2 بمنفذ Fa0/2 في المحول بكابل Copper Straight-Through.</li><li>انتظر تحول مؤشرات المنافذ إلى الحالة الخضراء.</li></ol>
+  <p><b>الخطوة 2: إعداد عناوين الحواسيب</b></p>
+  <p>في كل حاسب افتح Desktop ثم IP Configuration:</p>
+  <div class="guided-table"><span>PC1</span><code>IP: 192.168.10.10</code><code>Mask: 255.255.255.0</code><span>PC2</span><code>IP: 192.168.10.20</code><code>Mask: 255.255.255.0</code></div>
+  <p><b>الخطوة 3: اختبار الاتصال</b></p>
+  <p>من PC1 افتح Desktop ثم Command Prompt واكتب:</p>
+  <pre dir="ltr">ping 192.168.10.20</pre>
+  <p class="muted">النتيجة المتوقعة: Reply from 192.168.10.20. قد يفشل أول طلب أثناء تعلم ARP؛ أعد الأمر للتحقق.</p>
+  <p><b>مهمة المتدرب:</b> أضف PC3 بعنوان 192.168.10.30/24 إلى Fa0/3، ثم اختبر الاتصال بينه وبين PC1.</p>
+ </details>
+ <details class="guided-example">
+  <summary>المثال 2 — الدخول إلى المحول Switch وإعداده من CLI</summary>
+  <p><b>الهدف:</b> الدخول إلى وضع الامتياز، تسمية المحول، تعيين عنوان إدارة، ثم حفظ الإعداد.</p>
+  <p><b>الخطوة 1: فتح CLI</b></p>
+  <ol><li>اضغط على Switch S1.</li><li>اختر تبويب CLI.</li><li>اضغط Enter إذا ظهرت رسالة الإعداد الأولي، ثم أدخل الأوامر التالية.</li></ol>
+  <pre dir="ltr">enable
+configure terminal
+hostname S1
+no ip domain-lookup
+enable secret Net@123
+interface vlan 1
+ip address 192.168.10.2 255.255.255.0
+no shutdown
+exit
+end
+show ip interface brief
+copy running-config startup-config</pre>
+  <p class="muted">عنوان VLAN 1 هنا عنوان إدارة للمحول وليس عنواناً لأجهزة المستخدمين. في الشبكات العملية يفضّل إنشاء VLAN إدارة مخصصة بدلاً من استخدام VLAN 1.</p>
+  <p><b>الخطوة 2: تحقق من الإعداد</b></p>
+  <pre dir="ltr">show running-config
+show vlan brief
+show ip interface brief</pre>
+  <p><b>مهمة المتدرب:</b> غيّر اسم المحول إلى S2، واجعل عنوان إدارته 192.168.10.3/24، ثم احفظ الإعدادات وتحقق منها.</p>
+ </details>
+ <details class="guided-example">
+  <summary>المثال 3 — إعداد الحاسب والموجه لربط شبكتين LAN</summary>
+  <p><b>الهدف:</b> ربط شبكتين مختلفتين بموجه واحد، مع تعيين البوابة الافتراضية لكل حاسب.</p>
+  <div class="guided-diagram">PC1 — S1 — G0/0 [ R1 ] G0/1 — S2 — PC2</div>
+  <div class="guided-table"><span>الشبكة الأولى</span><code>PC1: 192.168.10.10/24</code><code>Gateway: 192.168.10.1</code><span>الشبكة الثانية</span><code>PC2: 192.168.20.10/24</code><code>Gateway: 192.168.20.1</code></div>
+  <p><b>الخطوة 1: إعداد الموجه R1 من CLI</b></p>
+  <pre dir="ltr">enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+description LAN-10
+ip address 192.168.10.1 255.255.255.0
+no shutdown
+exit
+interface gigabitEthernet 0/1
+description LAN-20
+ip address 192.168.20.1 255.255.255.0
+no shutdown
+end
+show ip interface brief
+copy running-config startup-config</pre>
+  <p class="muted">إذا كان طراز الموجه يستخدم منافذ FastEthernet أو أرقام منافذ مختلفة، استبدل اسم الواجهة بما يظهر في الجهاز. لا تكتب أوامر الواجهة قبل التأكد من اسمها.</p>
+  <p><b>الخطوة 2: إعداد الحواسيب</b></p>
+  <p>في PC1: 192.168.10.10 وقناع 255.255.255.0 والبوابة 192.168.10.1. وفي PC2: 192.168.20.10 والقناع نفسه والبوابة 192.168.20.1.</p>
+  <p><b>الخطوة 3: اختبار التوجيه</b></p>
+  <pre dir="ltr">ping 192.168.20.10</pre>
+  <p><b>مهمة المتدرب:</b> أضف PC3 إلى الشبكة الثانية بعنوان 192.168.20.11، ثم اختبر الاتصال مع PC1 ومع عنوان واجهة الموجه.</p>
+ </details>
+ <details class="guided-example">
+  <summary>المثال 4 — إعداد الوصول عن بُعد SSH إلى المحول</summary>
+  <p><b>الهدف:</b> تهيئة اسم نطاق ومستخدم محلي ومفاتيح RSA وخطوط VTY لقبول SSH بدلاً من Telnet غير المشفر.</p>
+  <pre dir="ltr">enable
+configure terminal
+hostname S1
+ip domain-name lab.local
+username admin privilege 15 secret Adm1n@123
+crypto key generate rsa
+ip ssh version 2
+line vty 0 4
+login local
+transport input ssh
+exit
+end
+show ip ssh
+show running-config</pre>
+  <p class="muted">عند طلب حجم المفتاح اختر 1024 أو 2048 إذا كان الجهاز يدعمه. قد تختلف إمكانات SSH حسب طراز المحول وإصدار IOS في Packet Tracer.</p>
+  <p><b>اختبار من حاسب:</b></p>
+  <pre dir="ltr">ssh -l admin 192.168.10.2</pre>
+  <p><b>مهمة المتدرب:</b> أنشئ مستخدماً باسم trainee بصلاحية مناسبة، ثم اختبر الدخول باستخدام SSH. لا تستخدم كلمات المرور التدريبية نفسها في شبكة حقيقية.</p>
+ </details>
+ <details class="guided-example">
+  <summary>المثال 5 — تدريب استكشاف عطل بعد بناء الشبكة</summary>
+  <p><b>الهدف:</b> استخدام أوامر التحقق لتحديد سبب انقطاع الاتصال.</p>
+  <ol><li>غيّر بوابة PC1 الافتراضية إلى 192.168.10.254 بدلاً من 192.168.10.1.</li><li>نفّذ ping إلى PC2 في الشبكة الأخرى ولاحظ فشل الاتصال.</li><li>نفّذ ipconfig /all على PC1 لمراجعة العنوان والبوابة.</li><li>صحح البوابة إلى 192.168.10.1 ثم أعد اختبار ping.</li></ol>
+  <pre dir="ltr">ipconfig /all
+ping 192.168.10.1
+ping 192.168.20.10</pre>
+  <p><b>مهمة المتدرب:</b> أوقف واجهة G0/1 في الموجه باستخدام shutdown، لاحظ أثر ذلك، ثم أعد تشغيلها باستخدام no shutdown وتحقق من عودة الاتصال.</p>
+ </details>
+ <div class="step"><b>تذكير للمتدرب:</b> بعد كل إعداد، استخدم أوامر show للتحقق، واختبر الاتصال تدريجياً من الجهاز إلى البوابة ثم إلى الشبكة البعيدة. احفظ إعدادات أجهزة Cisco باستخدام copy running-config startup-config.</div>
+</div>
 <div class="grid" id="ptCards"></div>
 <div id="ptWork" class="result" aria-live="polite">اختر تمريناً للبدء.</div>
 <div class="result" id="cableCoach" style="margin-top:18px">
