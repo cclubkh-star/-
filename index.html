@@ -245,6 +245,21 @@ footer{max-width:1180px;margin:24px auto;padding:0 18px 35px;color:var(--muted)}
 <p class="muted">تدرب على سيناريوهات مستوحاة من ملفات الأنشطة المرفقة. اقرأ المثال المحلول، ثم نفّذ المطلوب داخل المختبر واحصل على تقييم فوري.</p>
 <div class="grid" id="ptCards"></div>
 <div id="ptWork" class="result" aria-live="polite">اختر تمريناً للبدء.</div>
+<div class="result" id="cableCoach" style="margin-top:18px">
+ <h3>مدرب اختيار كابلات الشبكة</h3>
+ <p class="muted">اختر الكابل المناسب للتوصيل، ثم تحقق من إجابتك وتعرّف على سبب الاختيار.</p>
+ <div class="grid" style="align-items:center">
+  <div class="step" style="text-align:center"><strong id="cableFrom">حاسب PC</strong><div class="muted" id="cablePortFrom">منفذ Ethernet</div></div>
+  <div class="step" style="text-align:center"><strong id="cableTo">Switch</strong><div class="muted" id="cablePortTo">منفذ Ethernet</div></div>
+ </div>
+ <div class="field"><label for="cableChoice">نوع الكابل</label><select id="cableChoice" style="width:100%">
+  <option value="">اختر نوع الكابل</option>
+  <option>Ethernet Straight-through</option><option>Ethernet Crossover</option><option>Rollover / Console</option><option>Fiber Optic</option><option>Coaxial</option><option>Serial</option>
+ </select></div>
+ <div class="row"><button type="button" id="cableCheck">تحقق من الإجابة</button><button type="button" id="cableNext">سيناريو آخر</button></div>
+ <div class="step" id="cableFeedback" aria-live="polite">ابدأ باختيار نوع الكابل المناسب.</div>
+ <div class="row" style="justify-content:space-between"><strong>نتيجة التدريب</strong><strong id="cableScore">0 / 0</strong></div>
+</div>
 </section>
 <footer>مقرر مبادئ شبكات الحاسب — نسخة تطويرية. يرجى مراجعة المحتوى العلمي ومطابقته مع عروض المقرر قبل الاعتماد النهائي.</footer>
 <script>
@@ -477,6 +492,40 @@ reset();
   });
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindChapterFallback);else bindChapterFallback();
+})();
+</script>
+
+<script>
+(()=>{
+ const scenarios=[
+  {a:"حاسب PC",ap:"Ethernet",b:"Switch",bp:"Ethernet",correct:"Ethernet Straight-through",why:"في التوصيل التقليدي، يوصل الكابل المستقيم جهازاً طرفياً بمحول."},
+  {a:"Switch",ap:"Ethernet",b:"Router",bp:"Ethernet",correct:"Ethernet Straight-through",why:"التوصيل التقليدي بين محول وموجه يستخدم كابلاً مستقيماً."},
+  {a:"Switch 1",ap:"Ethernet",b:"Switch 2",bp:"Ethernet",correct:"Ethernet Crossover",why:"في قواعد التوصيل التقليدية، يستخدم المتقاطع لربط جهازين متماثلين من نوع Ethernet."},
+  {a:"حاسب PC",ap:"RS-232",b:"منفذ Console في Router",bp:"Console",correct:"Rollover / Console",why:"كابل Console مخصص للوصول الإداري إلى الجهاز، وليس لنقل بيانات المستخدمين."},
+  {a:"موجه R1",ap:"Serial",b:"موجه R2",bp:"Serial",correct:"Serial",why:"هذا السيناريو يمثل وصلة WAN تسلسلية في مختبرات التدريب التقليدية."},
+  {a:"مبدل ألياف",ap:"SFP Fiber",b:"مبدل ألياف",bp:"SFP Fiber",correct:"Fiber Optic",why:"تستخدم الألياف الضوئية مع منافذ ووحدات SFP المتوافقة لنقل البيانات بالضوء."},
+  {a:"Cable Modem",ap:"Coax",b:"مقبس خدمة الكابل",bp:"Coax",correct:"Coaxial",why:"يستخدم الكابل المحوري لربط مودم الكابل بخط خدمة التلفزيون/الإنترنت."},
+  {a:"حاسب PC",ap:"Ethernet",b:"Router",bp:"Ethernet",correct:"Ethernet Crossover",why:"في التوصيل التقليدي المباشر بين جهازين من النوع نفسه وظيفياً (MDI إلى MDI)، قد يستخدم المتقاطع؛ كثير من الأجهزة الحديثة تدعم Auto-MDI/MDIX."}
+ ];
+ let idx=0,attempts=0,correct=0,answered=false;
+ const $=id=>document.getElementById(id);
+ function render(){
+  const x=scenarios[idx];$("cableFrom").textContent=x.a;$("cablePortFrom").textContent=x.ap;
+  $("cableTo").textContent=x.b;$("cablePortTo").textContent=x.bp;
+  $("cableChoice").value="";$("cableFeedback").textContent="اختر نوع الكابل ثم اضغط تحقق من الإجابة.";
+  $("cableFeedback").className="step";answered=false;
+ }
+ $("cableCheck").addEventListener("click",()=>{
+  if(answered)return;
+  const choice=$("cableChoice").value;
+  if(!choice){$("cableFeedback").textContent="اختر نوع الكابل أولاً.";return;}
+  const x=scenarios[idx];attempts++;answered=true;
+  if(choice===x.correct){correct++;$("cableFeedback").className="step success";$("cableFeedback").textContent="إجابة صحيحة. "+x.why;}
+  else{$("cableFeedback").className="step warning";$("cableFeedback").textContent="ليست الإجابة المتوقعة في هذا السيناريو. الإجابة: "+x.correct+". "+x.why;}
+  $("cableScore").textContent=correct+" / "+attempts;
+ });
+ $("cableNext").addEventListener("click",()=>{idx=(idx+1)%scenarios.length;render()});
+ render();
 })();
 </script>
 </body></html>
